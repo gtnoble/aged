@@ -528,7 +528,7 @@ end Aged_Tests;
 | R-070 (Ada 2012) | All units |
 | R-071 (no external deps) | All units |
 | R-072 (AUnit tests) | `tests/` sub-package |
-| R-073 (man page) | `man/aged.1` |
+| R-073 (man page) | `share/man/man1/aged.1` |
 
 ## 7. Notes
 

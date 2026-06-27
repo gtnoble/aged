@@ -19,6 +19,7 @@
 | `tests/aged_tests.gpr` | Test project file |
 | `sdfs/component_log.md` | This log |
 | `sdfs/problem_log.md` | Problem/change log |
+| `share/man/man1/aged.1` | Man page |
 
 ### Bug fixes
 
@@ -80,6 +81,19 @@
 | Aged_Diff | 5 sub-tests (basic replacement, addition, deletion, no-change, similarity note) | PASS |
 | Aged_Edit | 5 sub-tests (EOL detect, binary check, normalise, match, diff integration) | PASS |
 
+
+### R-073 man page — 2026-06-27
+
+Man page (`share/man/man1/aged.1`) written in mdoc(7) format.  Covers:
+invocation (ARGV and delimiter modes), options (`-d`/`--delimiter`),
+input/output protocol, exit codes (0 on success, 1 on error), all error
+conditions (file not found, permission denied, file too large, binary,
+empty old_str, missing delimiter, no match, multiple matches, wrong
+argument count), the four-tier matching algorithm (exact, whitespace,
+fuzzy, similarity), unified diff output format, and end-of-line
+handling.  Installed to `share/man/man1/aged.1` per R-073 and the GPR
+`Install` artifact entry.  Verified with `man -l share/man/man1/aged.1`
+(exit 0, clean rendering).
 ### Known limitations
 
 1. `GNAT.Regpat` uses POSIX ERE syntax, not JavaScript regex. The `\r?\n`

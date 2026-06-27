@@ -86,6 +86,7 @@
 | R-030 (EOL detection) | Aged_Utilities tests 1-3 |
 | R-031 (EOL normalisation) | Aged_Utilities test 16 |
 | R-040 (binary detection) | Aged_Utilities tests 4-5 |
+| R-073 (man page) | Inspection |
 
 ## Acceptance test cases (manual / CLI)
 

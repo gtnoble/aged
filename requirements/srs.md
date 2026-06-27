@@ -215,6 +215,14 @@ itself — test-only dependencies (AUnit) are excluded from this restriction.  [
 **R-072 — AUnit testing.**  All unit and integration tests shall be written
 using the AUnit test framework.  [Inspection]
 ---
+### 3.9 Capability requirements — documentation
+
+**R-073 — Man page.**  The program shall provide a man page (`aged(1)`)
+documenting invocation, options, input/output protocol, exit codes, error
+conditions, and the four-tier matching algorithm.  The man page shall be
+installed to a standard manual section directory (e.g. `share/man/man1/`).
+[Inspection]
+
 
 ## 4. Qualification Provisions
 
@@ -251,6 +259,7 @@ using the AUnit test framework.  [Inspection]
 | R-061 | Test | TC-061 |
 | R-071 | Inspection | — |
 | R-072 | Inspection | — |
+| R-073 | Inspection | — |
 
 ## 5. Requirements Traceability
 

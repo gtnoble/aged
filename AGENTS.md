@@ -40,6 +40,8 @@ tests/
 ├── aged_edit_tests.*         # 5 integration tests
 └── test_description.md       # Test plan (STD)
 
+share/man/man1/aged.1         # Man page
+
 design/sdd.md                 # Software Design Description
 requirements/srs.md           # Software Requirements Specification
 plan/project_plan.md          # Project Plan (SDP)

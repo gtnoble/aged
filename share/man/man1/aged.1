@@ -1,0 +1,229 @@
+.TH AGED 1 "2026-06-27" "aged 1.0" "User Commands"
+.
+.SH NAME
+aged \- apply string-replacement edits to files
+.
+.SH SYNOPSIS
+.SY aged edit
+.OP \-d DELIM
+.RI [ file ]
+.RI [ old_str
+.IR new_str ]
+.YS
+.
+.SY aged edit
+.B \-d \fIDELIM\fR
+.I file
+.YS
+.
+.SH DESCRIPTION
+.B aged
+is a command-line tool that performs string-replacement edits on files.
+It implements a four-tier matching algorithm to locate a search string
+within a file and replace it with new content.
+The sole supported subcommand is
+.BR edit .
+.
+.PP
+The
+.B edit
+subcommand supports two invocation modes:
+.
+.TP
+\fBARGV mode\fR
+.RI (no\~ \-\-delimiter )
+\fIold_str\fP and \fInew_str\fP are supplied as the third and fourth
+positional arguments.
+.
+.TP
+\fBStdin delimiter mode\fR
+.Pq \fB\-d\fP \fIDELIM\fP
+\fIold_str\fP and \fInew_str\fP are read from standard input,
+separated by a line matching \fIDELIM\fP exactly (after stripping
+any trailing whitespace from that line).
+.
+.PP
+On success the modified content is written back to the file and a
+unified diff is emitted to standard output.
+No backup file is created.
+.
+.SH OPTIONS
+.
+.TP
+.BR \-d ", " \-\-delimiter =\fI\,DELIM\/\fR
+Read
+.I old_str
+and
+.I new_str
+from stdin, separated by a line containing exactly
+.IR DELIM .
+The delimiter line may have trailing whitespace
+(spaces, tabs) which is ignored for matching.
+The delimiter line itself is not part of either string.
+.
+.SH INPUT/OUTPUT PROTOCOL
+.
+.SS ARGV mode
+.RS
+.in +4
+.EX
+aged edit \fIfile\fP \fIold_str\fP \fInew_str\fP
+.EE
+.in
+.RE
+.
+.SS Delimiter mode
+.RS
+.in +4
+.EX
+echo "old\\\\n---\\\\nnew" | aged edit \-d '\-\-\-' \fIfile\fP
+.EE
+.in
+.PP
+All lines up to the delimiter constitute
+.IR old_str .
+All remaining lines to end-of-file constitute
+.IR new_str .
+If no content follows the delimiter line,
+.I new_str
+is treated as the empty string (replacement = deletion).
+.RE
+.
+.PP
+On success, stdout receives a unified diff of the change.
+All errors are reported to stderr prefixed with
+.RB \[lq] error:\~ \[rq].
+.
+.SH EXIT CODES
+.
+.TP
+.B 0
+Successful edit.
+.
+.TP
+.B 1
+Error (file not found, permission denied, no match, multiple matches,
+binary file, file too large, empty \fIold_str\fP, missing delimiter,
+wrong argument count, or any other failure).
+.
+.SH ERROR CONDITIONS
+.
+.TP
+File not found
+The target file does not exist.
+.
+.TP
+Permission denied
+The file exists but cannot be read or written.
+.
+.TP
+File too large
+The file exceeds 10\~MiB (10,485,760 bytes).
+.
+.TP
+Binary file
+The file contains a null byte (0x00) within the first 8000 bytes.
+.
+.TP
+Empty old_str
+.I old_str
+is empty but the target file is non-empty; an empty search string
+is ambiguous (it could match at every position).
+.
+.TP
+Missing delimiter (stdin mode)
+Standard input is exhausted without encountering the delimiter line.
+.
+.TP
+No match
+None of the four matching tiers found
+.IR old_str .
+.
+.TP
+Multiple matches
+.I old_str
+appears more than once in the file; narrow the search string to be
+more specific.
+.
+.TP
+Wrong argument count
+The wrong number of arguments was provided for the chosen mode.
+.
+.SH FOUR-TIER MATCHING ALGORITHM
+The matching engine tries four strategies in order.
+Each tier falls through to the next only on zero matches.
+All tiers stop on the first success or on a multiple-match error.
+.
+.TP
+1.\~\fBExact match\fR
+Searches for the literal byte sequence of
+.I old_str
+in the file content.
+.
+.TP
+2.\~\fBWhitespace-flexible match\fR
+Splits both the file content and
+.I old_str
+into lines, trims trailing whitespace (spaces, tabs) from every line,
+and matches the trimmed blocks.
+Leading whitespace is preserved; only trailing whitespace is flexible.
+.
+.TP
+3.\~\fBLine-by-line fuzzy match\fR
+Constructs a regular expression where each line of
+.I old_str
+is matched literally, but trailing spaces and tabs on each line are
+optional, and newline sequences are flexible
+.RB ( \er?\en ).
+If exactly one match is found it is used.
+.
+.TP
+4.\~\fBSimilarity match\fR
+If all preceding tiers fail and
+.I old_str
+is 1000 characters or fewer and contains 20 or fewer lines, and the
+file contains 1000 or fewer lines, computes per-line Levenshtein
+similarity over a sliding window.
+If the average per-line similarity exceeds 95%, the best-matching
+window is replaced and the diff output includes a note indicating
+the similarity percentage.
+.
+.SH UNIFIED DIFF OUTPUT
+The unified diff uses standard format:
+lines prefixed with
+.B \-
+for removed content,
+.B +
+for added content, and a space for context lines.
+It includes a header identifying the file with
+.B \-\-\-
+and
+.B +++
+markers.
+.
+.PP
+Identical leading and trailing lines of
+.I old_str
+and
+.I new_str
+are excluded from the diff; only the changed interior is shown
+with context lines (3 by default).
+.
+.SH END-OF-LINE HANDLING
+If the original file uses CRLF end-of-line sequences, CRLF is preserved
+in the modified file.
+If the file uses LF, LF is preserved.
+Empty files default to LF.
+Before comparison,
+.I old_str
+and
+.I new_str
+are normalised to match the file's prevailing end-of-line convention.
+.
+.SH AUTHORS
+.B aged
+was written using Ada 2012.
+.
+.SH SEE ALSO
+.BR diff (1),
+.BR patch (1)

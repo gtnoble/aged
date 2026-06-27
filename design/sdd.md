@@ -101,6 +101,14 @@ leading/trailing characters are also computed per `getIdenticalChars` for
 the exact match tier.  These are used to narrow the edit region shown in
 the diff — the identical wrapper lines are not shown as changes.
 
+
+### 3.10 Man page
+
+The man page (`share/man/man1/aged.1`) shall be produced per R-073.
+It shall be authored in `mdoc(7)` or `roff(7)` format and installed
+to the standard manual section directory.  The man page documents
+invocation, options, input/output protocol, exit codes, error
+conditions, and the four-tier matching algorithm.
 ---
 
 ## 4. Architectural Design
@@ -520,6 +528,7 @@ end Aged_Tests;
 | R-070 (Ada 2012) | All units |
 | R-071 (no external deps) | All units |
 | R-072 (AUnit tests) | `tests/` sub-package |
+| R-073 (man page) | `man/aged.1` |
 
 ## 7. Notes
 

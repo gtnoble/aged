@@ -24,7 +24,7 @@ LLM coding agent can invoke it directly as a shell tool.
 - **In scope:** One subcommand, `aged edit <file>`, that reads an `old_str` and
   `new_str` from stdin (separated by a delimiter), matches `old_str` in the file
   using a four-tier strategy, replaces it with `new_str`, writes the file, and
-  emits a unified diff to stdout.
+  emits a unified diff to stdout. A man page (`aged(1)`) shall be produced and installed to `share/man/man1/`.
 - **Out of scope for this build:** All other subcommands (`read`, `create`,
   `grep`, `glob`, `ls`, `bash`, `insert`).  These remain available to agents
   through standard shell tools.
@@ -51,7 +51,7 @@ This document is the sole project plan.  A Test Plan is incorporated within it
 
 ### 3.1 Software products
 
-A single executable, `bin/aged`, containing one subcommand `edit`.
+A single executable, `bin/aged`, containing one subcommand `edit`, and a man page (`share/man/man1/aged.1`).
 
 ### 3.2 Prerequisite analysis
 
@@ -81,7 +81,7 @@ are stripped from the diff.  A unified diff is generated and returned.
 |---|---|---|---|
 | 1 | Requirements analysis (§5.5) | [SRS] | 1 session |
 | 2 | Software design (§5.6) | [SDD] | 1 session |
-| 3 | Implementation & unit testing (§5.7) | source + [SDF] | 2–3 sessions |
+| 3 | Implementation & unit testing (§5.7) | source + [SDF] | 2–3 sessions, plus man page authoring |
 | 4 | Integration testing (§5.8) | [SDF] updates | 1 session |
 | 5 | Acceptance testing (§5.9) | [STD], [STR] | 1 session |
 | — | Joint reviews (§5.18) | Review records | At end of each phase |
@@ -175,6 +175,10 @@ exact matches, whitespace-flexible match, fuzzy match, similarity match,
 empty strings, binary content, EOL variants (LF / CRLF).
 
 **Records:** Test cases and results in [SDF].
+
+The man page (`share/man/man1/aged.1`) shall be authored in
+`mdoc(7)` or `roff(7)` format during implementation, concurrent
+with interface stabilisation.
 
 ### 4.9 Integration testing
 

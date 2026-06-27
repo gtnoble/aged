@@ -115,10 +115,11 @@ aged (main binary)
 │   └── Aged_Utilities         -- shared helpers
 │
 tests/ (separate GPR project, withs aged.gpr)
-└── aged_edit_tests (AUnit test harness)
-    ├── Aged_Match_Tests       -- unit tests for match engine
-    ├── Aged_Diff_Tests        -- unit tests for diff generator
-    └── Aged_Edit_Tests        -- integration tests for edit subcommand
+├── aged_test_harness (AUnit test runner)
+│   ├── Aged_Utilities_Tests  -- unit tests for shared helpers
+│   ├── Aged_Match.Tests      -- child package unit tests for match engine
+│   ├── Aged_Diff_Tests        -- unit tests for diff generator
+│   └── Aged_Edit_Tests        -- integration tests for edit pipeline
 ```
 
 ### 4.2 Package interfaces — summary
@@ -179,18 +180,12 @@ type Edit_Position is record
    Text        : Unbounded_String;  -- replacement text
 end record;
 
-type Match_Result (Kind : Match_Kind := No_Match) is record
-   case Kind is
-      when No_Match =>
-         Suggestion : Unbounded_String;
-      when Exact | Whitespace | Fuzzy =>
-         New_Text    : Unbounded_String;
-         Position    : Edit_Position;
-      when Similarity =>
-         New_Text    : Unbounded_String;
-         Position    : Edit_Position;
-         Similarity  : Float;
-   end case;
+type Match_Result is record
+   Kind             : Match_Kind := No_Match;
+   New_Text         : Unbounded_String;
+   Position         : Edit_Position;
+   Similarity_Score : Float;
+   Suggestion       : Unbounded_String;
 end record;
 ```
 
@@ -470,19 +465,22 @@ project Aged_Tests is
    for Source_Dirs use (".");
    for Object_Dir use "obj";
    for Exec_Dir use ".";
-   for Main use ("aged_edit_tests.adb");
+   for Main use ("aged_test_harness.adb");
    ...
 end Aged_Tests;
 ```
 
-**Test harness** (`tests/aged_edit_tests.adb`):
+**Test harness** (`tests/aged_test_harness.adb`):
 - AUnit test runner that registers all test suites and executes them.
 
 **Test packages:**
-- `Aged_Match_Tests` — unit tests for each tier of `Find_And_Replace`
+- `Aged_Utilities_Tests` — unit tests for EOL detection, binary detection,
+  Levenshtein similarity, line splitting/joining, regex escaping
+- `Aged_Match.Tests` — child package unit tests for the private `Try_*`
+  subprograms and full `Find_And_Replace` pipeline
 - `Aged_Diff_Tests` — unit tests for `Unified_Diff`
-- `Aged_Edit_Tests` — integration tests invoking `Aged_Edit.Run` (or
-  testing its internal subprograms directly)
+- `Aged_Edit_Tests` — integration tests for the edit pipeline
+  (read, match, diff) without spawning a subprocess
 
 ---
 
@@ -525,7 +523,7 @@ end Aged_Tests;
 
 ## 7. Notes
 
-- The `Match_Result` discriminated record is the central data type connecting
+- The `Match_Result` record is the central data type connecting
   the matching engine to the edit orchestrator.
 - EOL normalisation happens once at the orchestrator level before the match
   engine is called — the match engine works with already-normalised strings.
@@ -533,6 +531,7 @@ end Aged_Tests;
   post-edit) and computes the diff independently of the match engine's
   internal edit position.
 - `GNAT.Regpat` pattern matching uses POSIX Extended Regular Expressions.
-  The escaping function must handle all characters special to ERE: `. * + ?
-  ^ $ { } ( ) | [ ] \`.  The JavaScript `RegExp` escapes are identical to
-  ERE escapes.
+  The escapes `\\n`, `\\r`, and `\\t` in Ada string literals are
+  interpreted by Regpat as the corresponding ASCII control characters.
+  The `\\r?\\n` idiom matches optional CRLF sequences.  Regpat does not
+  support `\\s`, `\\d`, lookahead, or other Perl/PCRE extensions.

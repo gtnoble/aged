@@ -1,4 +1,0 @@
-aged_test_harness.adb:18:19: warning: use of an anonymous access type allocator [-gnatw_a]
-aged_test_harness.adb:19:19: warning: use of an anonymous access type allocator [-gnatw_a]
-aged_test_harness.adb:20:19: warning: use of an anonymous access type allocator [-gnatw_a]
-aged_test_harness.adb:21:19: warning: use of an anonymous access type allocator [-gnatw_a]

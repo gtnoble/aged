@@ -1,0 +1,33 @@
+[GENERATED OBJECT FILE]
+b__aged_test_harness.o
+[PROJECT FILES]
+/home/gtnoble/Projects/aged/tests/aged_tests.gpr
+20260627211510 654c8c39eea5fcbdae392541d536ca54
+/home/gtnoble/.local/share/alire/builds/aunit_26.0.0_b882e96a/78c67a8b011e08e5500962fc633efb7809a9c7391b64fc383bbaebb1096eadc4/lib/gnat/aunit_shared.gpr
+20260520001317 c08bd9bf963b9399faf6c0b008ffa76d
+/home/gtnoble/.local/share/alire/builds/aunit_26.0.0_b882e96a/78c67a8b011e08e5500962fc633efb7809a9c7391b64fc383bbaebb1096eadc4/lib/gnat/aunit.gpr
+20260520001317 5df3f1acdba2071edc18a74ee31580a8
+/home/gtnoble/Projects/aged/aged.gpr
+20260627200522 cb20bdb1d73640aa8337ac0fa8a6a59c
+[BOUND OBJECT FILES]
+/home/gtnoble/Projects/aged/obj/development/aged_utilities.o
+/home/gtnoble/Projects/aged/obj/development/aged_diff.o
+/home/gtnoble/Projects/aged/obj/development/aged_match.o
+/home/gtnoble/Projects/aged/tests/obj/aged_diff_tests.o
+/home/gtnoble/Projects/aged/tests/obj/aged_edit_tests.o
+/home/gtnoble/Projects/aged/tests/obj/aged_match-tests.o
+/home/gtnoble/Projects/aged/tests/obj/aged_utilities_tests.o
+/home/gtnoble/Projects/aged/tests/obj/aged_test_harness.o
+[GENERATED SOURCE FILES]
+b__aged_test_harness.ads
+b__aged_test_harness.adb
+b__aged_test_harness.ali
+[RESULTING OPTIONS]
+-L/home/gtnoble/Projects/aged/tests/obj/
+-L/home/gtnoble/Projects/aged/tests/obj/
+-L/home/gtnoble/Projects/aged/obj/development/
+-L/home/gtnoble/.local/share/alire/builds/aunit_26.0.0_b882e96a/78c67a8b011e08e5500962fc633efb7809a9c7391b64fc383bbaebb1096eadc4/lib/aunit/native-full/
+-L/home/gtnoble/.local/share/alire/toolchains/gnat_native_15.2.1_4640d4b3/lib/gcc/x86_64-pc-linux-gnu/15.2.0/adalib/
+-static
+/home/gtnoble/.local/share/alire/toolchains/gnat_native_15.2.1_4640d4b3/lib/gcc/x86_64-pc-linux-gnu/15.2.0/adalib/libgnat.a
+-ldl

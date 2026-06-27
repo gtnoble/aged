@@ -148,7 +148,11 @@ package body Aged_Match is
             (Trim_Trailing_Whitespace
                (To_String (LV_Element (OL, I)))));
       end loop;
+      if LV_Length (ND) > 0 and then
+         To_String (LV_Element (ND, LV_Length (ND) - 1)) /= ""
+      then
       LV_Append (ND, Null_Unbounded_String);
+      end if;
 
       declare
          NS : constant String  :=
@@ -248,18 +252,12 @@ package body Aged_Match is
          return S (2 .. S'Last);
       end Img;
 
-      OT  : String  := Old_Str;
-      HTE : Boolean := False;
+      OT_Trim : constant String := (if Old_Str'Length > EOL'Length and then Old_Str (Old_Str'Last - EOL'Length + 1 .. Old_Str'Last) = EOL then Old_Str (Old_Str'First .. Old_Str'Last - EOL'Length) else Old_Str);
+      HTE : constant Boolean := OT_Trim'Length < Old_Str'Length;
    begin
-      if OT'Length >= EOL'Length
-        and then OT (OT'Last - EOL'Length + 1 .. OT'Last) = EOL
-      then
-         OT  := OT (OT'First .. OT'Last - EOL'Length);
-         HTE := True;
-      end if;
 
       declare
-         OL  : constant Line_Vector := Split_Lines (OT, EOL);
+         OL  : constant Line_Vector := Split_Lines (OT_Trim, EOL);
          NL  : constant Natural     := LV_Length (OL);
          Ptn : Unbounded_String;
          R   : Match_Result;
@@ -421,8 +419,10 @@ package body Aged_Match is
             end loop;
 
             declare
-               Before_Str : constant String := To_String
-                  (Join_Lines (LV_Slice (FL, 0, B_Ln - 1), EOL));
+               Before_Str : constant String :=
+                  (if B_Ln = 0 then ""
+                   else To_String (Join_Lines
+                      (LV_Slice (FL, 0, B_Ln - 1), EOL)));
                Middle_Str : constant String :=
                   To_String (Join_Lines (MN, EOL));
                Full_After : constant String :=
@@ -463,6 +463,11 @@ package body Aged_Match is
    is
       R : Match_Result;
    begin
+      if Old_Str'Length = 0 then
+         R.Kind := No_Match;
+         R.Suggestion := To_Unbounded_String ("Empty search string");
+         return R;
+      end if;
       R := Try_Exact_Match (File_Content, Old_Str, New_Str);
       if R.Kind /= No_Match then
          return R;

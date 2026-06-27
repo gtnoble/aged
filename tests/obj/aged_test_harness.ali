@@ -1,0 +1,202 @@
+V "GNAT Lib v15"
+M P W=8
+A -Og
+A -gnatA
+A -ffunction-sections
+A -fdata-sections
+A -g
+A -gnatwa
+A -gnatVa
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyB
+A -gnatyb
+A -gnatyc
+A -gnaty-
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyI
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyO
+A -gnatyp
+A -gnatyr
+A -gnatyS
+A -gnatyt
+A -gnatyu
+A -gnatyx
+A -gnatW8
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ACCESS_PARAMETER_ALLOCATORS
+RV NO_ALLOCATORS
+RV NO_ANONYMOUS_ALLOCATORS
+RV NO_DISPATCH
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_STANDARD_ALLOCATORS_AFTER_ELABORATION
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U aged_test_harness%b	aged_test_harness.adb	a33cf175 NE OO SU
+Z ada.exceptions%s	a-except.adb		a-except.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aged_diff_tests%s	aged_diff_tests.adb	aged_diff_tests.ali
+W aged_edit_tests%s	aged_edit_tests.adb	aged_edit_tests.ali
+W aged_match%s		aged_match.adb		aged_match.ali
+W aged_match.tests%s	aged_match-tests.adb	aged_match-tests.ali
+W aged_utilities_tests%s  aged_utilities_tests.adb  aged_utilities_tests.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.reporter%s	aunit-reporter.adb	aunit-reporter.ali
+W aunit.reporter.text%s	aunit-reporter-text.adb	aunit-reporter-text.ali
+W aunit.run%s		aunit-run.adb		aunit-run.ali
+W aunit.test_suites%s	aunit-test_suites.adb	aunit-test_suites.ali
+Z system%s		system.ads		system.ali
+Z system.finalization_primitives%s  s-finpri.adb  s-finpri.ali
+Z system.pool_global%s	s-pooglo.adb		s-pooglo.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.storage_elements%s  s-stoele.ads	s-stoele.ali
+Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
+
+D ada.ads		20250808065140 76789da1 ada%s
+D a-calend.ads		20250808065140 bf7f3cc9 ada.calendar%s
+D a-charac.ads		20250808065140 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250808065140 e0d72e76 ada.characters.latin_1%s
+D a-contai.ads		20250808065140 61e5e089 ada.containers%s
+D a-conhel.ads		20250808065140 46fe1ce3 ada.containers.helpers%s
+D a-coinve.ads		20250808065140 b20d0098 ada.containers.indefinite_vectors%s
+D a-except.ads		20250808065140 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250808065140 bf4f806b ada.finalization%s
+D a-inteio.ads		20250808065140 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250808065140 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250808065140 49a8bee2 ada.iterator_interfaces%s
+D a-stream.ads		20250808065140 17477cbd ada.streams%s
+D a-string.ads		20250808065140 90ac6797 ada.strings%s
+D a-strmap.ads		20250808065140 1f91ebb6 ada.strings.maps%s
+D a-strsea.ads		20250808065140 18c3c634 ada.strings.search%s
+D a-sttebu.ads		20250808065140 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250808065140 b10770ab ada.strings.unbounded%s
+D a-stuten.ads		20250808065140 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250808065140 fbca0ad5 ada.tags%s
+D a-textio.ads		20250808065140 34ef47de ada.text_io%s
+D a-tiinio.ads		20250808065140 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250808065140 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20260520001317 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20260520001317 d9ebc89a ada_containers.aunit_lists%s
+D aged_diff_tests.ads	20260627211601 0c7ce468 aged_diff_tests%s
+D aged_edit_tests.ads	20260627211608 d619d913 aged_edit_tests%s
+D aged_match.ads	20260627200143 27ee80fc aged_match%s
+D aged_match-tests.ads	20260627211555 578892b0 aged_match.tests%s
+D aged_test_harness.adb	20260627211619 d96d2435 aged_test_harness%b
+D aged_utilities.ads	20260627201601 1c134137 aged_utilities%s
+D aged_utilities_tests.ads  20260627211548 915694f8 aged_utilities_tests%s
+D aunit.ads		20260520001317 76cdf7c6 aunit%s
+D aunit-assertions.ads	20260520001317 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20260520001317 fb5ed18b aunit.io%s
+D aunit-options.ads	20260520001317 6e5a02a6 aunit.options%s
+D aunit-reporter.ads	20260520001317 2c6ff74a aunit.reporter%s
+D aunit-reporter-text.ads  20260520001317 3a193bce aunit.reporter.text%s
+D aunit-run.ads		20260520001317 34d20999 aunit.run%s
+D aunit-run.adb		20260520001317 c843a398 aunit.run%b
+D aunit-simple_test_cases.ads  20260520001317 4111c32f aunit.simple_test_cases%s
+D aunit-test_filters.ads  20260520001317 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20260520001317 b44de7dc aunit.test_results%s
+D aunit-test_suites.ads	20260520001317 6821dc24 aunit.test_suites%s
+D aunit-tests.ads	20260520001317 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20260520001317 d9c247b0 aunit.time_measure%s
+D gnat.ads		20250808065140 b5988c27 gnat%s
+D g-souinf.ads		20250808065140 470146ee gnat.source_info%s
+D interfac.ads		20250808065140 9111f9c1 interfaces%s
+D i-c.ads		20250808065140 e94c966a interfaces.c%s
+D i-cstrea.ads		20250808065140 ffd01b9d interfaces.c_streams%s
+D system.ads		20250808065140 14286b0f system%s
+D s-atocou.ads		20250808065140 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250808065140 beb39b9e system.crtl%s
+D s-exctab.ads		20250808065140 91bef6ef system.exception_table%s
+D s-ficobl.ads		20250808065140 dc5161d4 system.file_control_block%s
+D s-finpri.ads		20250808065140 5970d55a system.finalization_primitives%s
+D s-finroo.ads		20250808065140 0a7c3ed4 system.finalization_root%s
+D s-oscons.ads		20250827122531 068e1a91 system.os_constants%s
+D s-oslock.ads		20250808065140 13fa6b78 system.os_locks%s
+D s-parame.ads		20250808065140 3597fc11 system.parameters%s
+D s-pooglo.ads		20250808065140 91708d21 system.pool_global%s
+D s-putima.ads		20250808065140 17291fe4 system.put_images%s
+D s-retsta.ads		20250808065140 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250808065140 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250808065140 5d88fdea system.soft_links%s
+D s-stache.ads		20250808065140 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250808065140 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250808065140 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250808065140 e9fa2dd8 system.storage_pools%s
+D s-stposu.ads		20250808065140 e0b9fefd system.storage_pools.subpools%s
+D s-stratt.ads		20250808065140 516607ae system.stream_attributes%s
+D s-traent.ads		20250808065140 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250808065140 fa2a7f59 system.unsigned_types%s
+D s-wchcon.ads		20250808065140 d9032363 system.wch_con%s
+G a e
+G c Z b b [aged_test_harness standard 14 11 none]
+G r i none [aged_test_harness standard 14 11 none] [test_runner aunit__run 42 14 none]
+G r s text_reporter [aged_test_harness standard 14 11 none] [text_reporterIP aunit__reporter__text 62 9 none]
+G r s result [aged_test_harness standard 14 11 none] [resultIP aunit__test_results 140 9 none]
+G r c none [aged_test_harness standard 14 11 none] [clear aunit__test_results 133 14 none]
+G r s test_suite [aged_test_harness standard 14 11 none] [test_suiteIP aunit__test_suites 82 9 none]
+G r s test [aged_test_harness standard 14 11 none] [testIP aged_utilities_tests 12 9 none]
+G r c none [aged_test_harness standard 14 11 none] [add_test aunit__test_suites 48 14 none]
+G r s test [aged_test_harness standard 14 11 none] [testIP aged_match__tests 11 9 none]
+G r s test [aged_test_harness standard 14 11 none] [testIP aged_diff_tests 10 9 none]
+G r s test [aged_test_harness standard 14 11 none] [testIP aged_edit_tests 12 9 none]
+G r c none [aged_test_harness standard 14 11 none] [run aunit__run 37 14 none]
+X 12 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[7|84]>
+X 18 a-strunb.ads
+269V14*"="{boolean} 7|45i19
+X 26 aged_diff_tests.ads
+8K9*Aged_Diff_Tests 16e20 30|11w6 20r23
+10R9*Test<41|44R9> 10e71 30|20r39
+X 27 aged_edit_tests.ads
+10K9*Aged_Edit_Tests 18e20 30|12w6 21r23
+12R9*Test<41|44R9> 12e71 30|21r39
+X 28 aged_match.ads
+13K9*Aged_Match 50e15 30|10r6 19r23
+X 29 aged_match-tests.ads
+9K20*Tests 17e21 30|10w17 19r34
+11R9*Test<41|44R9> 11e71 30|19r40
+X 30 aged_test_harness.adb
+14U11*Aged_Test_Harness 14b11 29l5 29t22
+15V13 Suite{44|44P9} 15b13 23l8 23t13 25r51
+16p7 S{44|44P9} 18r7 19r7 20r7 21r7 22r14
+25U14 Runner[39|42] 28s4 40|79b14
+26r4 Reporter{38|35R9} 28r12
+X 32 aged_utilities_tests.ads
+10K9*Aged_Utilities_Tests 30|9w6 18r23 32|18e25
+12R9*Test<41|44R9> 30|18r44 32|12e71
+X 33 aunit.ads
+34K9*AUnit 30|5r6 6r6 7r6 7r35 25r28 26r15 33|48e10
+X 37 aunit-reporter.ads
+36K15*Reporter 30|5r12 26r21 37|58e19
+X 38 aunit-reporter-text.ads
+33K24*Text 30|5w21 26r30 38|66e24
+35R9*Text_Reporter<37|38R9> 30|26r35 38|64e14
+X 39 aunit-run.ads
+38K15*Run 30|6w12 25r34 39|65e14
+42u14*Test_Runner 30|25r38
+X 44 aunit-test_suites.ads
+41K15*Test_Suites 30|7w12 7r41 44|86e22
+43R9*Test_Suite<45|38R9> 30|16r45 44|84e14
+44P9*Access_Test_Suite(43R9) 30|15r26 16r20
+48U14*Add_Test 30|18s9 19s9 20s9 21s9
+

@@ -1,0 +1,204 @@
+V "GNAT Lib v15"
+A -Og
+A -gnatA
+A -ffunction-sections
+A -fdata-sections
+A -g
+A -gnatwa
+A -gnatVa
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyB
+A -gnatyb
+A -gnatyc
+A -gnaty-
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyI
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyO
+A -gnatyp
+A -gnatyr
+A -gnatyS
+A -gnatyt
+A -gnatyu
+A -gnatyx
+A -gnatW8
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_ELABORATION_CODE
+RV NO_OBSOLESCENT_FEATURES
+
+U aged_diff_tests%b	aged_diff_tests.adb	6d902a62 OO PK
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.strings%s		a-string.ads		a-string.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ada.strings.unbounded%s  a-strunb.adb		a-strunb.ali
+W aged_diff%s		aged_diff.adb		aged_diff.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+Z system%s		system.ads		system.ali
+Z system.finalization_primitives%s  s-finpri.adb  s-finpri.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.standard_library%s  s-stalib.adb	s-stalib.ali
+
+U aged_diff_tests%s	aged_diff_tests.ads	3ba0d081 EE OO PF PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.simple_test_cases%s  aunit-simple_test_cases.adb  aunit-simple_test_cases.ali
+Z system%s		system.ads		system.ali
+Z system.put_images%s	s-putima.adb		s-putima.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+
+D ada.ads		20250808065140 76789da1 ada%s
+D a-calend.ads		20250808065140 bf7f3cc9 ada.calendar%s
+D a-charac.ads		20250808065140 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250808065140 e0d72e76 ada.characters.latin_1%s
+D a-except.ads		20250808065140 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250808065140 bf4f806b ada.finalization%s
+D a-inteio.ads		20250808065140 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250808065140 40018c65 ada.io_exceptions%s
+D a-stream.ads		20250808065140 17477cbd ada.streams%s
+D a-string.ads		20250808065140 90ac6797 ada.strings%s
+D a-strmap.ads		20250808065140 1f91ebb6 ada.strings.maps%s
+D a-strsea.ads		20250808065140 18c3c634 ada.strings.search%s
+D a-sttebu.ads		20250808065140 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250808065140 b10770ab ada.strings.unbounded%s
+D a-stuten.ads		20250808065140 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250808065140 fbca0ad5 ada.tags%s
+D a-textio.ads		20250808065140 34ef47de ada.text_io%s
+D a-tiinio.ads		20250808065140 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250808065140 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20260520001317 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20260520001317 d9ebc89a ada_containers.aunit_lists%s
+D aged_diff.ads		20260627200241 b6881594 aged_diff%s
+D aged_diff_tests.ads	20260627211601 0c7ce468 aged_diff_tests%s
+D aged_diff_tests.adb	20260627212750 d19a47e3 aged_diff_tests%b
+D aunit.ads		20260520001317 76cdf7c6 aunit%s
+D aunit-assertions.ads	20260520001317 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20260520001317 fb5ed18b aunit.io%s
+D aunit-options.ads	20260520001317 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20260520001317 4111c32f aunit.simple_test_cases%s
+D aunit-test_filters.ads  20260520001317 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20260520001317 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20260520001317 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20260520001317 d9c247b0 aunit.time_measure%s
+D gnat.ads		20250808065140 b5988c27 gnat%s
+D g-souinf.ads		20250808065140 470146ee gnat.source_info%s
+D interfac.ads		20250808065140 9111f9c1 interfaces%s
+D i-c.ads		20250808065140 e94c966a interfaces.c%s
+D i-cstrea.ads		20250808065140 ffd01b9d interfaces.c_streams%s
+D system.ads		20250808065140 14286b0f system%s
+D s-atocou.ads		20250808065140 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250808065140 beb39b9e system.crtl%s
+D s-exctab.ads		20250808065140 91bef6ef system.exception_table%s
+D s-ficobl.ads		20250808065140 dc5161d4 system.file_control_block%s
+D s-finpri.ads		20250808065140 5970d55a system.finalization_primitives%s
+D s-finroo.ads		20250808065140 0a7c3ed4 system.finalization_root%s
+D s-memory.ads		20250808065140 18949c1a system.memory%s
+D s-oscons.ads		20250827122531 068e1a91 system.os_constants%s
+D s-oslock.ads		20250808065140 13fa6b78 system.os_locks%s
+D s-parame.ads		20250808065140 3597fc11 system.parameters%s
+D s-pooglo.ads		20250808065140 91708d21 system.pool_global%s
+D s-putima.ads		20250808065140 17291fe4 system.put_images%s
+D s-retsta.ads		20250808065140 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250808065140 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250808065140 5d88fdea system.soft_links%s
+D s-stache.ads		20250808065140 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250808065140 1c9580f6 system.standard_library%s
+D s-stalib.adb		20250808065140 eb464a47 system.standard_library%b
+D s-stoele.ads		20250808065140 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250808065140 e9fa2dd8 system.storage_pools%s
+D s-stratt.ads		20250808065140 516607ae system.stream_attributes%s
+D s-traent.ads		20250808065140 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250808065140 fa2a7f59 system.unsigned_types%s
+D s-wchcon.ads		20250808065140 d9032363 system.wch_con%s
+G a e
+G c Z s b [name aged_diff_tests 12 24 none]
+G c Z s b [run_test aged_diff_tests 14 25 none]
+G c Z s s [testDF aged_diff_tests 10 9 none]
+G c Z s s [testIP aged_diff_tests 10 9 none]
+G r c none [name aged_diff_tests 12 24 none] [format aunit 44 13 none]
+G r c none [run_test aged_diff_tests 14 25 none] [unified_diff aged_diff 23 13 none]
+G r c none [run_test aged_diff_tests 14 25 none] [assert aunit__assertions 48 14 none]
+G r s test_case [testIP aged_diff_tests 10 9 none] [test_caseIP aunit__simple_test_cases 75 9 none]
+X 1 ada.ads
+18K9*Ada 22e8 24|6r6 6r33
+X 10 a-string.ads
+16K13*Strings 35e16 24|6r10 6r37
+X 14 a-strunb.ads
+91K21*Unbounded 1641e26 24|6w18 6r45
+105R9*Unbounded_String<6|43R9> 1620e15 24|21r14
+111V13*Length{natural} 24|28s15 44s15 51s15
+135V13*To_String{string} 24|29s15 56s15 63s33
+X 21 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 22 aged_diff.ads
+9K9*Aged_Diff 32e14 24|8w6 24r15 40r15 47r15 54r15 59r15
+23V13*Unified_Diff{14|105R9} 24|24s25 40s25 47s25 54s25 59s25
+29a8 Similarity_Note{string} 24|61r11
+X 23 aged_diff_tests.ads
+8K9*Aged_Diff_Tests 16l5 16e20 24|10b14 69l5 69t20
+10R9*Test<29|44R9> 10e71 12P24 12r34 14P25 14r46 24|14r34 20r46 26|101p14
+. 104p14 107p13 113p13 29|50p13 57p14 60p14 67p14
+12V24*Name{25|36P9}<29|47p13> 12>30 24|14b24 18l8 18t12
+12r30 T{10R9} 24|14b30 15r28
+14U25*Run_Test<29|53p14> 14=35 24|20b25 67l8 67t16
+14r35 T{10R9} 24|20b35
+X 24 aged_diff_tests.adb
+12a4 LF{string} 25r21 25r36 26r21 26r36 27r23 30r32 31r34 32r37 33r33 34r28
+. 35r28 36r23 41r21 42r21 42r36 43r23 48r21 48r36 49r21 50r23 55r20 55r33
+. 55r49 60r19 60r31 60r47
+21r7 Diff{14|105R9} 24m7 28r23 29r26 40m7 44r23 47m7 51r23 54m7 56r26 59m7
+. 63r44
+63a10 S{string} 65r18
+X 25 aunit.ads
+34K9*AUnit 23|5w6 6r6 10r21 12r47 24|5r6 5r32 14r47 17r14 25|48e10
+36P9*Message_String(string) 23|12r53 24|14r53
+44V13*Format{36P9} 24|17s20
+X 26 aunit-assertions.ads
+44K15*Assertions 24|5w12 5r38 26|155e21
+48U14*Assert 24|28s7 29s7 44s7 51s7 56s7 65s10
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<21|53R9[145]>
+113V13*First_Failure{110R9}
+X 29 aunit-simple_test_cases.ads
+42K15*Simple_Test_Cases 23|6w12 10r27 29|77e28
+44H9*Test_Case<26|96R9> 23|10r45 29|75e73
+50V13*Routine_Name{25|36P9}
+57U14*Set_Up
+60U14*Tear_Down
+67U14*Run
+X 39 system.ads
+67M9*Address
+X 46 s-memory.ads
+51V13*Alloc{39|67M9} 101i<c,__gnat_malloc>22
+66U14*Free 102i<c,__gnat_free>22
+74V13*Realloc{39|67M9} 103i<c,__gnat_realloc>22
+X 57 s-stalib.adb
+87U14 Break_Start 88i<c,__gnat_break_start>22
+

@@ -1,0 +1,51 @@
+project Aged is
+
+   for Source_Dirs use ("src/");
+   for Object_Dir use "obj/development";
+   for Create_Missing_Dirs use "True";
+   for Exec_Dir use "bin";
+   for Main use ("aged.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+         ("-Og",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-g",
+          "-gnatwa",
+          "-gnatVa",
+          "-gnaty3",
+          "-gnatya",
+          "-gnatyA",
+          "-gnatyB",
+          "-gnatyb",
+          "-gnatyc",
+          "-gnaty-d",
+          "-gnatye",
+          "-gnatyf",
+          "-gnatyh",
+          "-gnatyi",
+          "-gnatyI",
+          "-gnatyk",
+          "-gnatyl",
+          "-gnatym",
+          "-gnatyn",
+          "-gnatyO",
+          "-gnatyp",
+          "-gnatyr",
+          "-gnatyS",
+          "-gnatyt",
+          "-gnatyu",
+          "-gnatyx",
+          "-gnatW8");
+   end Compiler;
+
+   package Binder is
+      for Switches ("Ada") use ("-Es");
+   end Binder;
+
+   package Install is
+      for Artifacts (".") use ("share");
+   end Install;
+
+end Aged;

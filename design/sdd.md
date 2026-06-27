@@ -1,5 +1,5 @@
 ---
-title: Software Design Description — aged edit subcommand
+title: Software Design Description — aged
 project: aged
 component: aged (sole component)
 version: 1.0
@@ -7,7 +7,7 @@ date: 2026-06-27
 status: author control
 ---
 
-# Software Design Description — aged `edit` subcommand
+# Software Design Description — aged
 
 ## 1. Scope
 
@@ -19,7 +19,7 @@ status: author control
 
 This document describes the component-wide design decisions, the architectural
 decomposition into packages, and the detailed design of each software unit
-within the `aged` binary implementing the `edit` subcommand per [SRS].
+within the `aged` binary implementing the edit functionality per [SRS].
 
 ## 2. Referenced Documents
 
@@ -35,7 +35,7 @@ within the `aged` binary implementing the `edit` subcommand per [SRS].
 
 ### 3.1 Behavioral design
 
-The `aged edit` subcommand is a one-shot Unix filter: it reads arguments and
+aged is a one-shot Unix filter: it reads arguments and
 optionally stdin, edits a file in place, and emits a unified diff to stdout.
 It does not run as a daemon, maintain sessions, or accept interactive input.
 
@@ -117,7 +117,7 @@ conditions, and the four-tier matching algorithm.
 
 ```
 aged (main binary)
-├── Aged_Edit                  -- edit subcommand orchestrator
+├── Aged_Edit                  -- orchestrator
 │   ├── Aged_Match             -- four-tier string-matching engine
 │   ├── Aged_Diff              -- unified diff generator
 │   └── Aged_Utilities         -- shared helpers
@@ -143,7 +143,7 @@ tests/ (separate GPR project, withs aged.gpr)
 
 ```
 main (aged.adb)
-  1. Check ARGV[1] = "edit"
+  1. Call Aged_Edit.Run
   2. Call Aged_Edit.Run
        a. Parse --delimiter / -d if present
        b. Extract file path, old_str, new_str from ARGV (or stdin)
@@ -360,19 +360,19 @@ function Unified_Diff
 
 ---
 
-### 5.4 `Aged_Edit` — Subcommand orchestrator
+### 5.4 `Aged_Edit` — Main entry point
 
 **Unit type:** Package (spec + body)
 
-**Purpose:** Parse arguments for the `edit` subcommand, read stdin if
+**Purpose:** Parse arguments, read stdin if
 `--delimiter` is given, read the target file, call the matching engine,
 write the file, produce the diff, handle errors.
 
 **Subprograms:**
 
 ```ada
--- Main entry point for the edit subcommand.  Arg_Count and Arg are the
--- state after "aged edit" has been consumed (i.e. the remaining arguments).
+-- Main entry point for aged.  Parses all ARGV arguments
+-- directly (no subcommand dispatch).
 -- Returns nothing; writes to stdout/stderr and sets the exit code via
 -- Ada.Command_Line.Set_Exit_Status.
 procedure Run;
@@ -382,7 +382,7 @@ procedure Run;
 
 ```
 1. Parse arguments:
-   a. Consume "edit" from ARGV (already done by main).
+   a. Read the first argument as file path or -d flag.
    b. If ARGV[next] is "-d" or "--delimiter":
         delimiter_value = ARGV[next+1]
         file_path = ARGV[next+2]
@@ -424,40 +424,27 @@ procedure Run;
 
 **Unit type:** Main procedure
 
-**Purpose:** Dispatch to subcommands, currently only `"edit"`.
+**Purpose:** Entry point: calls Aged_Edit.Run directly.
 
+```
 ```ada
+
 with Ada.Command_Line;
+with Ada.Exceptions;
+with Ada.Text_IO;
+
 with Aged_Edit;
 
 procedure Aged is
 begin
-   if Ada.Command_Line.Argument_Count < 1 then
-      Ada.Text_IO.Put_Line (Ada.Text_IO.Standard_Error,
-         "usage: aged <command> [options] <args>");
-      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
-      return;
-   end if;
-
-   declare
-      Command : constant String := Ada.Command_Line.Argument (1);
-   begin
-      if Command = "edit" then
-         Aged_Edit.Run;
-      else
-         Ada.Text_IO.Put_Line (Ada.Text_IO.Standard_Error,
-            "error: unknown command: " & Command);
-         Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
-      end if;
-   end;
+   Aged_Edit.Run;
 exception
    when E : others =>
-      Ada.Text_IO.Put_Line (Ada.Text_IO.Standard_Error,
-         "error: " & Ada.Exceptions.Exception_Message (E));
+      Ada.Text_IO.Put_Line
+         (Ada.Text_IO.Standard_Error,
+          "error: " & Ada.Exceptions.Exception_Message (E));
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
 end Aged;
-```
-
 ---
 
 ### 5.6 Test sub-package — `tests/`

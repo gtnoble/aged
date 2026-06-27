@@ -1,19 +1,19 @@
 ---
-title: Project Plan — aged edit subcommand
+title: Project Plan — aged
 project: aged
 version: 1.0
 date: 2026-06-27
 status: draft (author control)
 ---
 
-# Project Plan — aged `edit` subcommand
+# Project Plan — aged
 
 ## 1. Overview
 
 ### 1.1 Purpose
 
-This project delivers the `edit` subcommand of the `aged` Ada CLI application.
-The `edit` tool performs a string-replacement edit on a single file, implementing
+This project delivers the `aged` Ada CLI application.
+The tool performs a string-replacement edit on a single file, implementing
 the same multi-tier matching algorithm used by the vscode-copilot-chat extension's
 `replace_string_in_file` / `edit` tool.  The binary accepts ARGV and stdin
 following traditional Unix CLI conventions — no JSON protocol — so that an
@@ -21,11 +21,11 @@ LLM coding agent can invoke it directly as a shell tool.
 
 ### 1.2 Scope
 
-- **In scope:** One subcommand, `aged edit <file>`, that reads an `old_str` and
+- **In scope:** `aged <file>`, that reads an `old_str` and
   `new_str` from stdin (separated by a delimiter), matches `old_str` in the file
   using a four-tier strategy, replaces it with `new_str`, writes the file, and
   emits a unified diff to stdout. A man page (`aged(1)`) shall be produced and installed to `share/man/man1/`.
-- **Out of scope for this build:** All other subcommands (`read`, `create`,
+- **Out of scope for this build:** Subcommands other than edit (`read`, `create`
   `grep`, `glob`, `ls`, `bash`, `insert`).  These remain available to agents
   through standard shell tools.
 
@@ -51,7 +51,7 @@ This document is the sole project plan.  A Test Plan is incorporated within it
 
 ### 3.1 Software products
 
-A single executable, `bin/aged`, containing one subcommand `edit`, and a man page (`share/man/man1/aged.1`).
+A single executable, `bin/aged`, and a man page (`share/man/man1/aged.1`).
 
 ### 3.2 Prerequisite analysis
 
@@ -67,7 +67,7 @@ are stripped from the diff.  A unified diff is generated and returned.
 
 ### 3.3 Build strategy
 
-**Single build.**  One delivery of the `edit` subcommand, fully tested.
+**Single build.**  One delivery , fully tested.
 
 ## 4. Plans for Each Active Activity
 
@@ -183,7 +183,7 @@ with interface stabilisation.
 ### 4.9 Integration testing
 
 Integrate all packages into the final binary.  Test the full `edit`
-subcommand end-to-end via shell invocation.  Cover: one-line edit, multi-line
+ end-to-end via shell invocation.  Cover: one-line edit, multi-line
 edit, edit at file boundaries, edit with Unicode, edit on empty file, error
 cases (file not found, no match, multiple matches).
 
@@ -254,7 +254,7 @@ future builds.  Record in Project Plan update.
 
 ### 5.1 Scope
 
-Component acceptance testing of the `aged edit` subcommand.  Combined with
+Component acceptance testing of `aged`.  Combined with
 unit and integration testing.
 
 ### 5.2 Test environment
@@ -266,7 +266,7 @@ Same development machine: Linux x86_64, GNAT FSF, `gprbuild`.
 | Level | Scope |
 |---|---|
 | Unit | Each Ada subprogram in isolation |
-| Integration | `aged edit` end-to-end via shell |
+| Integration | `aged` end-to-end via shell |
 | Acceptance | Black-box against [SRS] requirements |
 
 ### 5.4 Classes of tests

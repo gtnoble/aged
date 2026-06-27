@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
---  Unified diff generator for the aged edit subcommand.
+--  Unified diff generator for aged.
 ------------------------------------------------------------------------
 
 with Aged_Utilities;

@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
---  Shared helpers for the aged edit subcommand: EOL detection, binary
+--  Shared helpers for aged. EOL detection, binary
 --  detection, Levenshtein similarity, line I/O, and string utilities.
 ------------------------------------------------------------------------
 

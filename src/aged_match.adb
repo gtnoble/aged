@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
---  Four-tier string-matching engine for the aged edit subcommand.
+--  Four-tier string-matching engine for aged.
 ------------------------------------------------------------------------
 
 with Ada.Strings.Fixed;

@@ -1,4 +1,4 @@
-# Problem/Change Log — aged edit subcommand
+# Problem/Change Log — aged
 
 ## Open Items
 

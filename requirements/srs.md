@@ -1,5 +1,5 @@
 ---
-title: Software Requirements Specification — aged edit subcommand
+title: Software Requirements Specification — aged
 project: aged
 component: aged (sole component)
 version: 1.0
@@ -7,7 +7,7 @@ date: 2026-06-27
 status: author control
 ---
 
-# Software Requirements Specification — aged `edit` subcommand
+# Software Requirements Specification — aged
 
 ## 1. Scope
 
@@ -26,7 +26,7 @@ stdout/stderr.
 
 This document specifies the functional behaviour, input/output formats
 and protocol, error conditions, performance bounds, and resource constraints
-of the `aged edit` subcommand.
+of the `aged` tool..
 
 ## 2. Referenced Documents
 

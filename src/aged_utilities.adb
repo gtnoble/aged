@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
---  Shared helpers for the aged edit subcommand.
+--  Shared helpers for aged.
 ------------------------------------------------------------------------
 
 with Ada.Characters.Latin_1;

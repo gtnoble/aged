@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
---  Unified diff generator for the aged edit subcommand.
+--  Unified diff generator for aged.
 --  Produces a unified diff between old and new file content after
 --  a single contiguous edit.
 ------------------------------------------------------------------------

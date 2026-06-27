@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
---  Four-tier string-matching engine for the aged edit subcommand.
+--  Four-tier string-matching engine for aged.
 --  Tries, in order: exact match, whitespace-flexible match, line-by-line
 --  fuzzy regex match, sliding-window Levenshtein similarity match.
 --  Falls through on no match; stops on first success or on

@@ -4,7 +4,7 @@ You are working on **aged**, an Ada command-line tool that performs
 string-replacement edits on files.  It implements the same multi-tier matching
 algorithm used by vscode-copilot-chat's `editFileToolUtils.tsx`.
 
-The sole implemented subcommand is `edit`.  Future subcommands (read, create,
+The sole implemented functionality is the edit operation.  Future (read, create,
 grep, glob, etc.) are out of scope for the current build.
 
 ---
@@ -26,7 +26,7 @@ grep, glob, etc.) are out of scope for the current build.
 ```
 src/
 ├── aged.adb                  # Main dispatcher (arg parsing, dispatch)
-├── aged_edit.ads / .adb      # "edit" subcommand orchestrator
+├── aged_edit.ads / .adb      # "edit" orchestrator
 ├── aged_match.ads / .adb     # Four-tier matching engine
 ├── aged_diff.ads / .adb      # Unified diff generator
 └── aged_utilities.ads / .adb # Shared helpers (EOL, binary, similarity, lines)
@@ -59,12 +59,12 @@ config/aged_config.h          # C header
 ### Invocation
 
 ```
-aged edit [-d DELIM] <file> [<old_str> <new_str>]
+aged [-d DELIM] <file> [<old_str> <new_str>]
 ```
 
 Two modes:
-- **ARGV mode:** `aged edit <file> <old_str> <new_str>`
-- **Stdin delimiter mode:** `aged edit -d DELIM <file>` — reads old_str and
+- **ARGV mode:** `aged <file> <old_str> <new_str>`
+- **Stdin delimiter mode:** `aged -d DELIM <file>` — reads old_str and
   new_str from stdin, separated by a line matching DELIM.
 
 ### Processing Pipeline
@@ -121,7 +121,7 @@ gprbuild -P tests/aged_tests.gpr
 
 # Quick smoke test
 echo "hello world" > /tmp/test.txt
-echo "hello"$'\n'"HELLO" | ./bin/aged edit -d '---' /tmp/test.txt
+echo "hello"$'\n'"HELLO" | ./bin/aged -d '---' /tmp/test.txt
 cat /tmp/test.txt
 ```
 

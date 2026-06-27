@@ -1,4 +1,4 @@
-# Test Description — aged edit subcommand
+# Test Description — aged
 
 ## Test environment
 
@@ -93,10 +93,10 @@
 | TC | Command | Expected out | Expected exit |
 |---|---|---|---|
 | TC-001 | `aged` (no args) | usage to stderr | 1 |
-| TC-002 | `aged edit test.txt "old" "new"` | unified diff to stdout | 0 |
-| TC-010 | `aged edit test.txt "old" "new"` (ARGV mode) | diff to stdout | 0 |
-| TC-011 | `aged edit -d DELIM test.txt` with stdin | diff to stdout | 0 |
-| TC-020 | `aged edit test.txt "old" "new"` | valid unified diff format | 0 |
-| TC-050 | `aged edit /nonexistent "old" "new"` | "error: file not found" to stderr | 1 |
-| TC-054 | `aged edit test.txt "" "new"` | "error: empty old_str" to stderr | 1 |
-| TC-055 | `aged edit test.txt` (wrong args) | usage to stderr | 1 |
+| TC-002 | `aged test.txt "old" "new"` | unified diff to stdout | 0 |
+| TC-010 | `aged test.txt "old" "new"` (ARGV mode) | diff to stdout | 0 |
+| TC-011 | `aged -d DELIM test.txt` with stdin | diff to stdout | 0 |
+| TC-020 | `aged test.txt "old" "new"` | valid unified diff format | 0 |
+| TC-050 | `aged /nonexistent "old" "new"` | "error: file not found" to stderr | 1 |
+| TC-054 | `aged test.txt "" "new"` | "error: empty old_str" to stderr | 1 |
+| TC-055 | `aged test.txt` (wrong args) | usage to stderr | 1 |

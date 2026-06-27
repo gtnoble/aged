@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
---  Edit subcommand orchestrator for aged.
+--  Main entry point for aged.
 ------------------------------------------------------------------------
 
 with Ada.Command_Line;
@@ -32,24 +32,24 @@ package body Aged_Edit is
    procedure Usage is
    begin
       Error
-         ("usage: aged edit [-d DELIM] <file>"
+         ("usage: aged [-d DELIM] <file>"
           & " [<old_str> <new_str>]"
           & ASCII.LF
-          & "  aged edit -d DELIM <file>"
+          & "  aged -d DELIM <file>"
           & "     -- reads old_str and new_str from stdin,"
           & " separated by a line matching DELIM");
    end Usage;
 
    procedure Run is
       N_Args     : constant Natural := Ada.Command_Line.Argument_Count;
-      Next_Arg   : Natural := 2;
+      Next_Arg   : Natural := 1;
       Delimiter  : Unbounded_String;
       File_Path  : Unbounded_String;
       Old_Str    : Unbounded_String;
       New_Str    : Unbounded_String;
       Mode_Stdin : Boolean := False;
    begin
-      if N_Args < 2 then
+      if N_Args < 1 then
          Usage;
          return;
       end if;
@@ -59,7 +59,7 @@ package body Aged_Edit is
             Ada.Command_Line.Argument (Next_Arg);
       begin
          if Arg = "--delimiter" or else Arg = "-d" then
-            if N_Args < 4 then
+            if N_Args < 3 then
                Error ("--delimiter requires a delimiter value"
                    & " and a file path");
                return;

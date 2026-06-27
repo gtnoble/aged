@@ -4,14 +4,14 @@
 aged \- apply string-replacement edits to files
 .
 .SH SYNOPSIS
-.SY aged edit
+.SY aged
 .OP \-d DELIM
 .RI [ file ]
 .RI [ old_str
 .IR new_str ]
 .YS
 .
-.SY aged edit
+.SY aged
 .B \-d \fIDELIM\fR
 .I file
 .YS
@@ -21,18 +21,10 @@ aged \- apply string-replacement edits to files
 is a command-line tool that performs string-replacement edits on files.
 It implements a four-tier matching algorithm to locate a search string
 within a file and replace it with new content.
-The sole supported subcommand is
-.BR edit .
-.
-.PP
-The
-.B edit
-subcommand supports two invocation modes:
-.
 .TP
 \fBARGV mode\fR
 .RI (no\~ \-\-delimiter )
-\fIold_str\fP and \fInew_str\fP are supplied as the third and fourth
+\fIold_str\fP and \fInew_str\fP are supplied as the second and third
 positional arguments.
 .
 .TP
@@ -67,7 +59,7 @@ The delimiter line itself is not part of either string.
 .RS
 .in +4
 .EX
-aged edit \fIfile\fP \fIold_str\fP \fInew_str\fP
+aged \fIfile\fP \fIold_str\fP \fInew_str\fP
 .EE
 .in
 .RE
@@ -76,7 +68,7 @@ aged edit \fIfile\fP \fIold_str\fP \fInew_str\fP
 .RS
 .in +4
 .EX
-echo "old\\\\n---\\\\nnew" | aged edit \-d '\-\-\-' \fIfile\fP
+echo "old\\\\n---\\\\nnew" | aged \-d '\-\-\-' \fIfile\fP
 .EE
 .in
 .PP

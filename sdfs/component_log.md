@@ -1,4 +1,4 @@
-# Component Development Log — aged edit subcommand
+# Component Development Log — aged
 
 ## Build 1 — 2026-06-27
 
@@ -112,3 +112,18 @@ handling.  Installed to `share/man/man1/aged.1` per R-073 and the GPR
 ### Compiler
 
 GNAT 15.2.1 (via Alire toolchain), gprbuild 25.0.0.
+
+### R-074 agent skill — 2026-06-27
+
+Agent skill (`.coyote/skills/aged/SKILL.md`) written for the Agentskills.io
+ecosystem.  Provides AI coding agents with reference documentation for using
+the `aged` command: invocation (ARGV and delimiter modes), the four-tier
+matching algorithm (exact, whitespace, fuzzy, similarity), exit codes,
+output format, constraints (file size, binary, empty old_str), EOL handling,
+integration patterns for the shell tool, and common pitfalls.
+
+### Files authored
+
+| File | Purpose |
+|---|---|
+| `.coyote/skills/aged/SKILL.md` | Agent skill reference for `aged` |

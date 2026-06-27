@@ -2,7 +2,7 @@
 title: Software Requirements Specification — aged
 project: aged
 component: aged (sole component)
-version: 1.0
+version: 1.1
 date: 2026-06-27
 status: author control
 ---
@@ -224,6 +224,21 @@ installed to a standard manual section directory (e.g. `share/man/man1/`).
 [Inspection]
 
 
+### 3.10 Capability requirements — character encoding
+
+**R-080 — UTF-8 encoding.**  The tool shall assume all text files are
+encoded in UTF-8.  No other character encodings are required.  [Inspection]
+
+**R-081 — Code-point-aware similarity.**  The Levenshtein distance
+computation in tier 4 shall operate on Unicode code points, not raw bytes.
+A multi-byte UTF-8 sequence shall count as a single unit of edit distance.
+[Test]
+
+**R-082 — Code-point-aware length limits.**  The 1000-character limit for
+`old_str` in tier 4 (R-014) shall be measured in Unicode code points, not
+bytes.  [Test]
+
+
 ## 4. Qualification Provisions
 
 | Requirement | Verification method | Test case(s) |
@@ -260,6 +275,9 @@ installed to a standard manual section directory (e.g. `share/man/man1/`).
 | R-071 | Inspection | — |
 | R-072 | Inspection | — |
 | R-073 | Inspection | — |
+| R-080 | Inspection | — |
+| R-081 | Test | TC-080 |
+| R-082 | Test | TC-081 |
 
 ## 5. Requirements Traceability
 

@@ -1,4 +1,4 @@
-.TH AGED 1 "2026-06-27" "aged 1.0" "User Commands"
+.TH AGED 1 "2026-06-27" "aged 1.1" "User Commands"
 .
 .SH NAME
 aged \- apply string-replacement edits to files
@@ -212,6 +212,18 @@ and
 .I new_str
 are normalised to match the file's prevailing end-of-line convention.
 .
+.SH CHARACTER ENCODING
+All text files are assumed to be encoded in UTF-8.
+No other character encodings are supported.
+.
+.PP
+The Levenshtein similarity computation in tier~4 operates on Unicode
+code points, not raw bytes.
+A multi-byte UTF-8 sequence counts as a single unit of edit distance.
+The 1000-character limit for
+.I old_str
+in tier~4 is also measured in code points.
+
 .SH AUTHORS
 .B aged
 was written using Ada 2012.

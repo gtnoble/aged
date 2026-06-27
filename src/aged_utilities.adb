@@ -77,9 +77,82 @@ package body Aged_Utilities is
       return False;
    end Is_Binary;
 
-   type Row_Type is array (Natural range <>) of Natural;
+   type Byte is mod 256;
+
+   function Code_Point_Length (S : String) return Natural is
+      Count : Natural := 0;
+      I     : Natural := S'First;
+   begin
+      while I <= S'Last loop
+         Count := Count + 1;
+         declare
+            B0 : constant Byte := Byte (Character'Pos (S (I)));
+         begin
+            if (B0 and 16#80#) = 0 then
+               I := I + 1;
+            elsif (B0 and 16#E0#) = 16#C0# then
+               I := I + 2;
+            elsif (B0 and 16#F0#) = 16#E0# then
+               I := I + 3;
+            elsif (B0 and 16#F8#) = 16#F0# then
+               I := I + 4;
+            else
+               I := I + 1;
+            end if;
+         end;
+      end loop;
+      return Count;
+   end Code_Point_Length;
 
    function Similarity (A, B : String) return Float is
+
+      type Code_Point_Array is array (Natural range <>) of Natural;
+
+      function Decode_UTF8 (S : String) return Code_Point_Array is
+         Len    : constant Natural := Code_Point_Length (S);
+         Result : Code_Point_Array (0 .. Len - 1);
+         I      : Natural := S'First;
+         J      : Natural := 0;
+      begin
+         while I <= S'Last loop
+            declare
+               B0 : constant Byte := Byte (Character'Pos (S (I)));
+               CP : Natural;
+               BC : Natural;
+            begin
+               if (B0 and 16#80#) = 0 then
+                  CP := Natural (B0);
+                  BC := 1;
+               elsif (B0 and 16#E0#) = 16#C0# then
+                  CP := Natural (B0 and 16#1F#);
+                  BC := 2;
+               elsif (B0 and 16#F0#) = 16#E0# then
+                  CP := Natural (B0 and 16#0F#);
+                  BC := 3;
+               elsif (B0 and 16#F8#) = 16#F0# then
+                  CP := Natural (B0 and 16#07#);
+                  BC := 4;
+               else
+                  CP := Natural (B0);
+                  BC := 1;
+               end if;
+
+               for K in 1 .. BC - 1 loop
+                  if I + K <= S'Last then
+                     CP := CP * 64
+                        + Natural
+                           (Byte (Character'Pos (S (I + K)))
+                            and 16#3F#);
+                  end if;
+               end loop;
+
+               Result (J) := CP;
+               J := J + 1;
+               I := I + BC;
+            end;
+         end loop;
+         return Result;
+      end Decode_UTF8;
 
       function Min (X, Y, Z : Natural) return Natural is
          M : constant Natural := Natural'Min (X, Y);
@@ -90,39 +163,66 @@ package body Aged_Utilities is
    begin
       if A = B then
          return 1.0;
-      elsif A'Length = 0 or else B'Length = 0 then
-         return 0.0;
       end if;
 
       declare
-         Prev : Row_Type (0 .. B'Length);
-         Curr : Row_Type (0 .. B'Length);
-         Max_Len : constant Float :=
-            Float'Max (Float (A'Length), Float (B'Length));
+         CPA   : constant Code_Point_Array := Decode_UTF8 (A);
+         CPB   : constant Code_Point_Array := Decode_UTF8 (B);
+         ALen  : constant Natural := CPA'Length;
+         BLen  : constant Natural := CPB'Length;
       begin
-         for J in 0 .. B'Length loop
-            Prev (J) := J;
-         end loop;
+         if ALen = 0 and then BLen = 0 then
+            return 1.0;
+         elsif ALen = 0 or else BLen = 0 then
+            return 0.0;
+         end if;
 
-         for I in 1 .. A'Length loop
-            Curr (0) := I;
-            for J in 1 .. B'Length loop
-               declare
-                  Cost : constant Natural :=
-                     (if A (A'First + I - 1)
-                        = B (B'First + J - 1)
-                      then 0 else 1);
-               begin
-                  Curr (J) := Min
-                     (Prev (J) + 1,
-                      Curr (J - 1) + 1,
-                      Prev (J - 1) + Cost);
-               end;
+         if ALen = BLen then
+            declare
+               Same : Boolean := True;
+            begin
+               for I in CPA'Range loop
+                  if CPA (I) /= CPB (I) then
+                     Same := False;
+                     exit;
+                  end if;
+               end loop;
+               if Same then
+                  return 1.0;
+               end if;
+            end;
+         end if;
+
+         declare
+            type Row_Type is array (Natural range <>) of Natural;
+            Prev    : Row_Type (0 .. BLen);
+            Curr    : Row_Type (0 .. BLen);
+            Max_Len : constant Float :=
+               Float'Max (Float (ALen), Float (BLen));
+         begin
+            for J in 0 .. BLen loop
+               Prev (J) := J;
             end loop;
-            Prev (0 .. B'Length) := Curr (0 .. B'Length);
-         end loop;
 
-         return 1.0 - Float (Prev (B'Length)) / Max_Len;
+            for I in 1 .. ALen loop
+               Curr (0) := I;
+               for J in 1 .. BLen loop
+                  declare
+                     Cost : constant Natural :=
+                        (if CPA (I - 1) = CPB (J - 1)
+                         then 0 else 1);
+                  begin
+                     Curr (J) := Min
+                        (Prev (J) + 1,
+                         Curr (J - 1) + 1,
+                         Prev (J - 1) + Cost);
+                  end;
+               end loop;
+               Prev (0 .. BLen) := Curr (0 .. BLen);
+            end loop;
+
+            return 1.0 - Float (Prev (BLen)) / Max_Len;
+         end;
       end;
    end Similarity;
 

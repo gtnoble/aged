@@ -235,7 +235,7 @@ track, resolve, verify, close.
 |---|---|---|---|
 | String-matching algorithm differs from VSCode behaviour in edge cases | Medium | High — agent trust depends on correctness | Comprehensive unit tests of each tier; fuzz testing with random edits |
 | GNAT regex differences from JavaScript (RegExp vs Regpat) | Medium | Medium — affects fuzzy match tier | Test with known Copilot-like patterns; document differences |
-| Unicode / multi-byte character handling | Low | Medium — most code edits are ASCII | Test with UTF-8 content; Ada's Wide_Wide_String if needed |
+| Unicode / multi-byte character handling | Low | Medium — most code edits are ASCII | R-080–R-082 mandate code-point-aware similarity and length limits; test with UTF-8 content |
 
 ### 4.17 Management indicators
 

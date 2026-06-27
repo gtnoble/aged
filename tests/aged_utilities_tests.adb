@@ -162,6 +162,68 @@ package body Aged_Utilities_Tests is
               "Escape_Regex: paren");
    end Test_Escape_Regex;
 
+   --  R-081: Code-point-aware similarity
+   procedure Test_Similarity_Code_Points (T : in out Test) is
+      pragma Unreferenced (T);
+      --  "caf" & U+00E9 (4 code points, 5 bytes)
+      --  vs "cafe" (4 code points, 4 bytes)
+      --  Edit distance should be 1 (replace e-acute with e), not 2.
+      Cafe_Accent : constant String := "caf" & Character'Val (16#C3#)
+         & Character'Val (16#A9#);
+      Cafe_Plain  : constant String := "cafe";
+      Sim : constant Float := Similarity (Cafe_Accent, Cafe_Plain);
+   begin
+      Assert (Sim > 0.5 and then Sim < 1.0,
+              "Similarity: code-point-aware (cafe-acute vs cafe)");
+   end Test_Similarity_Code_Points;
+
+   --  R-081: Code-point-aware similarity -- multi-byte identical
+   procedure Test_Similarity_UTF8_Identical (T : in out Test) is
+      pragma Unreferenced (T);
+      --  U+03B1 U+03B2 U+03B3 (3 Greek letters, 6 bytes) vs same
+      Greek : constant String :=
+         Character'Val (16#CE#) & Character'Val (16#B1#)  -- alpha
+         & Character'Val (16#CE#) & Character'Val (16#B2#)  -- beta
+         & Character'Val (16#CE#) & Character'Val (16#B3#); -- gamma
+   begin
+      Assert (Similarity (Greek, Greek) = 1.0,
+              "Similarity: UTF-8 identical strings = 1.0");
+   end Test_Similarity_UTF8_Identical;
+
+   --  R-081: Code-point-aware similarity -- one code point diff
+   procedure Test_Similarity_UTF8_One_Diff (T : in out Test) is
+      pragma Unreferenced (T);
+      --  alpha beta gamma vs alpha beta delta -- one code point difference
+      Greek_ABG : constant String :=
+         Character'Val (16#CE#) & Character'Val (16#B1#)  -- alpha
+         & Character'Val (16#CE#) & Character'Val (16#B2#)  -- beta
+         & Character'Val (16#CE#) & Character'Val (16#B3#); -- gamma
+      Greek_ABD : constant String :=
+         Character'Val (16#CE#) & Character'Val (16#B1#)  -- alpha
+         & Character'Val (16#CE#) & Character'Val (16#B2#)  -- beta
+         & Character'Val (16#CE#) & Character'Val (16#B4#); -- delta
+      Sim : constant Float := Similarity (Greek_ABG, Greek_ABD);
+   begin
+      --  3 code points, 1 diff => similarity = 1 - 1/3 ~= 0.667
+      Assert (Sim > 0.5 and then Sim < 0.8,
+              "Similarity: UTF-8 one code point diff");
+   end Test_Similarity_UTF8_One_Diff;
+
+   --  R-082: Code_Point_Length function
+   procedure Test_Code_Point_Length (T : in out Test) is
+      pragma Unreferenced (T);
+      --  "caf" & U+00E9 = 4 code points, 5 bytes
+      Cafe_Accent : constant String := "caf" & Character'Val (16#C3#)
+         & Character'Val (16#A9#);
+   begin
+      Assert (Code_Point_Length ("hello") = 5,
+              "Code_Point_Length: ASCII");
+      Assert (Code_Point_Length (Cafe_Accent) = 4,
+              "Code_Point_Length: cafe-acute = 4 code points");
+      Assert (Code_Point_Length ("") = 0,
+              "Code_Point_Length: empty = 0");
+   end Test_Code_Point_Length;
+
    --  Main dispatch
 
    overriding procedure Run_Test (T : in out Test) is
@@ -182,6 +244,10 @@ package body Aged_Utilities_Tests is
       Test_Identical_Chars (T);
       Test_Normalise_EOL (T);
       Test_Escape_Regex (T);
+      Test_Similarity_Code_Points (T);
+      Test_Similarity_UTF8_Identical (T);
+      Test_Similarity_UTF8_One_Diff (T);
+      Test_Code_Point_Length (T);
    end Run_Test;
 
 end Aged_Utilities_Tests;

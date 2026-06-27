@@ -54,6 +54,8 @@ package Aged_Utilities is
 
    function Is_Binary (Content : String) return Boolean;
 
+   function Code_Point_Length (S : String) return Natural;
+
    function Similarity (A, B : String) return Float;
 
    function Trim_Trailing_Whitespace (S : String) return String;

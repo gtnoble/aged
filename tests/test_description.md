@@ -87,6 +87,9 @@
 | R-031 (EOL normalisation) | Aged_Utilities test 16 |
 | R-040 (binary detection) | Aged_Utilities tests 4-5 |
 | R-073 (man page) | Inspection |
+| R-080 (UTF-8 encoding) | Inspection |
+| R-081 (code-point similarity) | Aged_Utilities tests (to be added) |
+| R-082 (code-point length limits) | Aged_Match tests (to be added) |
 
 ## Acceptance test cases (manual / CLI)
 

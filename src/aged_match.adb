@@ -151,7 +151,7 @@ package body Aged_Match is
       if LV_Length (ND) > 0 and then
          To_String (LV_Element (ND, LV_Length (ND) - 1)) /= ""
       then
-      LV_Append (ND, Null_Unbounded_String);
+         LV_Append (ND, Null_Unbounded_String);
       end if;
 
       declare
@@ -252,7 +252,14 @@ package body Aged_Match is
          return S (2 .. S'Last);
       end Img;
 
-      OT_Trim : constant String := (if Old_Str'Length > EOL'Length and then Old_Str (Old_Str'Last - EOL'Length + 1 .. Old_Str'Last) = EOL then Old_Str (Old_Str'First .. Old_Str'Last - EOL'Length) else Old_Str);
+      OT_Trim : constant String :=
+         (if Old_Str'Length > EOL'Length
+            and then Old_Str
+               (Old_Str'Last - EOL'Length + 1 .. Old_Str'Last)
+               = EOL
+          then Old_Str
+               (Old_Str'First .. Old_Str'Last - EOL'Length)
+          else Old_Str);
       HTE : constant Boolean := OT_Trim'Length < Old_Str'Length;
    begin
 
@@ -343,7 +350,7 @@ package body Aged_Match is
       NF : constant Natural     := LV_Length (FL);
       R  : Match_Result;
    begin
-      if Old_Str'Length > 1000 or else NO > 20 then
+      if Code_Point_Length (Old_Str) > 1000 or else NO > 20 then
          R.Kind := No_Match;
          return R;
       elsif NF > 1000 or else NO = 0 or else NF < NO then

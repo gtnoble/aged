@@ -2,7 +2,7 @@
 title: Software Design Description — aged
 project: aged
 component: aged (sole component)
-version: 1.0
+version: 1.1
 date: 2026-06-27
 status: author control
 ---
@@ -111,6 +111,26 @@ invocation, options, input/output protocol, exit codes, error
 conditions, and the four-tier matching algorithm.
 ---
 
+### 3.11 Character encoding
+
+All text files are assumed to be encoded in UTF-8 (R-080).  No other
+character encodings are supported.  The tool operates on byte strings
+for tiers 1–3, line splitting, and EOL detection — all of which are
+safe for UTF-8 because the encoding is self-synchronizing and line
+terminators (LF, CR) are single-byte values that never appear inside
+a multi-byte sequence.
+
+Two areas require code-point-aware processing:
+
+- **Levenshtein distance (tier 4).**  The similarity computation in
+  `Aged_Utilities.Similarity` shall operate on Unicode code points, not
+  raw bytes.  A multi-byte UTF-8 sequence (2–4 bytes) counts as a single
+  unit of edit distance (R-081).
+- **Length limits (tier 4).**  The 1000-character guard on `old_str` in
+  `Try_Similarity_Match` shall be measured in code points, not bytes
+  (R-082).
+
+
 ## 4. Architectural Design
 
 ### 4.1 Package decomposition
@@ -206,7 +226,7 @@ function Detect_EOL (Content : String) return String;
 -- Return True if content contains NUL in first 8000 bytes
 function Is_Binary (Content : String) return Boolean;
 
--- Levenshtein similarity ratio (0.0 to 1.0)
+-- Levenshtein similarity ratio (0.0 to 1.0), computed on Unicode code points
 function Similarity (A, B : String) return Float;
 
 -- Split string into lines on EOL, preserving empty trailing lines
@@ -301,7 +321,7 @@ function Try_Similarity_Match
 
 **Algorithm detail — Try_Similarity_Match:**
 
-1. Guard: if `Old_Str` > 1000 chars or > 20 lines, or file > 1000 lines,
+1. Guard: if `Old_Str` > 1000 code points or > 20 lines, or file > 1000 lines,
    return `No_Match`.
 2. Split file and old/new into lines on EOL.
 3. Compute identical leading/trailing lines via `Identical_Lines`.
@@ -516,6 +536,9 @@ end Aged_Tests;
 | R-071 (no external deps) | All units |
 | R-072 (AUnit tests) | `tests/` sub-package |
 | R-073 (man page) | `share/man/man1/aged.1` |
+| R-080 (UTF-8 encoding) | All units (byte-level safe for tiers 1–3; code-point-aware for tier 4) |
+| R-081 (code-point similarity) | `Aged_Utilities.Similarity` |
+| R-082 (code-point length limits) | `Aged_Match.Try_Similarity_Match` |
 
 ## 7. Notes
 

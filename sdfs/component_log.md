@@ -1,6 +1,7 @@
-# Component Development Log — aged
+# Component Development Log â aged
 
-## Build 1 — 2026-06-27
+## Build 1 â 2026-06-27
+
 
 ### Files authored
 
@@ -30,7 +31,7 @@
 
 2. **Try_Exact_Match used stale P variable** (`aged_match.adb`):
    Counting loop reused `P`, setting it to 0 when exhausted. The `else` branch
-   (exactly 1 match) used `P` — now 0 — to compute the replacement position.
+   (exactly 1 match) used `P` â now 0 â to compute the replacement position.
    Introduced `Best_P` to capture the match position before the loop terminates.
 
 3. **Try_Fuzzy_Match CONSTRAINT_ERROR at line 261** (`aged_match.adb`):
@@ -68,7 +69,7 @@
   double empty-line matching.
 - **Tier 3 (Fuzzy):** Constructs regex with per-line escapes and flexible
   trailing whitespace/linebreak suffixes. Uses GNAT.Regpat with `Compile`
-  (no `Multiple_Lines` flag needed — `\n` in pattern handles cross-line).
+  (no `Multiple_Lines` flag needed â `\n` in pattern handles cross-line).
 - **Tier 4 (Similarity):** Levenshtein similarity over sliding window of lines.
   Threshold 0.95. Guard on old_str >1000 chars, >20 lines, file >1000 lines.
 
@@ -82,7 +83,7 @@
 | Aged_Edit | 5 sub-tests (EOL detect, binary check, normalise, match, diff integration) | PASS |
 
 
-### R-073 man page — 2026-06-27
+### R-073 man page â 2026-06-27
 
 Man page (`share/man/man1/aged.1`) written in mdoc(7) format.  Covers:
 invocation (ARGV and delimiter modes), options (`-d`/`--delimiter`),
@@ -113,7 +114,7 @@ handling.  Installed to `share/man/man1/aged.1` per R-073 and the GPR
 
 GNAT 15.2.1 (via Alire toolchain), gprbuild 25.0.0.
 
-### R-074 agent skill — 2026-06-27
+### R-074 agent skill â 2026-06-27
 
 Agent skill (`.coyote/skills/aged/SKILL.md`) written for the Agentskills.io
 ecosystem.  Provides AI coding agents with reference documentation for using
@@ -122,8 +123,48 @@ matching algorithm (exact, whitespace, fuzzy, similarity), exit codes,
 output format, constraints (file size, binary, empty old_str), EOL handling,
 integration patterns for the shell tool, and common pitfalls.
 
-### Files authored
+### R-080âR-082 UTF-8 implementation â 2026-06-27
 
-| File | Purpose |
-|---|---|
-| `.coyote/skills/aged/SKILL.md` | Agent skill reference for `aged` |
+**R-080 (UTF-8 encoding):** Already satisfied by design â tiers 1â3, line
+splitting, and EOL detection operate on bytes and are safe for UTF-8 because
+the encoding is self-synchronizing and line terminators (LF, CR) are
+single-byte values that never appear inside multi-byte sequences.  No code
+changes needed for R-080.
+
+**R-081 (Code-point-aware similarity):** Replaced the byte-level Levenshtein
+distance in `Aged_Utilities.Similarity` with a code-point-aware implementation:
+
+- Added `Code_Point_Length` function: counts Unicode code points in a UTF-8
+  string by decoding the leading byte of each sequence (1â4 bytes per code
+  point).  Uses `type Byte is mod 256` for bitwise operations (Ada requires
+  modular types for `and`/`or` on non-Boolean values).
+- Added `Decode_UTF8` helper: decodes a UTF-8 string into an array of code
+  point values (Natural), handling 1â4 byte sequences with proper continuation
+  byte extraction.
+- Rewrote `Similarity` to decode both input strings into code-point arrays,
+  then compute Levenshtein distance on the arrays.  A multi-byte UTF-8
+  sequence (2â4 bytes) now counts as a single unit of edit distance.
+- Added early-exit optimization: if both strings have the same code-point
+  count, check for exact equality before allocating the DP matrix.
+
+**R-082 (Code-point-aware length limits):** Changed the 1000-character guard
+in `Try_Similarity_Match` from `Old_Str'Length > 1000` (byte count) to
+`Code_Point_Length (Old_Str) > 1000` (code-point count).  A string of 1001
+ASCII characters (1001 bytes) is now correctly rejected, while a string of
+500 two-byte characters (1000 bytes, 500 code points) is accepted.
+
+**Files modified:**
+- `src/aged_utilities.ads`: Added `Code_Point_Length` declaration
+- `src/aged_utilities.adb`: Added `Byte` type, `Code_Point_Length` function,
+  `Decode_UTF8` helper, rewrote `Similarity` for code-point awareness
+- `src/aged_match.adb`: Changed `Old_Str'Length > 1000` to
+  `Code_Point_Length (Old_Str) > 1000` in `Try_Similarity_Match`
+- `tests/aged_utilities_tests.adb`: Added 4 new sub-tests:
+  `Test_Similarity_Code_Points`, `Test_Similarity_UTF8_Identical`,
+  `Test_Similarity_UTF8_One_Diff`, `Test_Code_Point_Length`
+- `tests/aged_match-tests.adb`: Added 4 new sub-tests:
+  R-081 similarity match with UTF-8 code points, R-082 ASCII length limit,
+  R-082 1000 code points OK, R-082 multi-byte length limit
+
+**Test results:** All 4 test suites pass (Aged_Utilities: 20 sub-tests,
+Aged_Match: 17 sub-tests, Aged_Diff: 5, Aged_Edit: 5).  No compiler warnings.

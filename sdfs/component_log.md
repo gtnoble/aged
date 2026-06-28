@@ -116,7 +116,7 @@ GNAT 15.2.1 (via Alire toolchain), gprbuild 25.0.0.
 
 ### R-074 agent skill â 2026-06-27
 
-Agent skill (`.coyote/skills/aged/SKILL.md`) written for the Agentskills.io
+Agent skill (`share/agents/skills/aged/SKILL.md`) written for the Agentskills.io
 ecosystem.  Provides AI coding agents with reference documentation for using
 the `aged` command: invocation (ARGV and delimiter modes), the four-tier
 matching algorithm (exact, whitespace, fuzzy, similarity), exit codes,

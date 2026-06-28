@@ -7,6 +7,7 @@ with Ada.Directories;
 with Ada.Exceptions;
 with Ada.IO_Exceptions;
 with Ada.Text_IO;
+with Ada.Streams.Stream_IO;
 
 with Ada.Strings.Unbounded;
 
@@ -170,23 +171,25 @@ package body Aged_Edit is
          Read_File :
          declare
             File_Content : Unbounded_String;
-            Ch           : Character;
-            File         : Ada.Text_IO.File_Type;
+            In_File      : Ada.Streams.Stream_IO.File_Type;
+            In_Stream    : Ada.Streams.Stream_IO.Stream_Access;
+            Byte_Count   : Ada.Streams.Stream_IO.Count;
          begin
-            Ada.Text_IO.Open
-               (File, Ada.Text_IO.In_File, File_Val);
+            Ada.Streams.Stream_IO.Open
+               (In_File, Ada.Streams.Stream_IO.In_File, File_Val);
+            Byte_Count := Ada.Streams.Stream_IO.Size (In_File);
+            In_Stream  := Ada.Streams.Stream_IO.Stream (In_File);
 
-            while not Ada.Text_IO.End_Of_File (File) loop
-               if Ada.Text_IO.End_Of_Line (File) then
-                  Ada.Text_IO.Skip_Line (File);
-                  Append (File_Content, ASCII.LF);
-               else
-                  Ada.Text_IO.Get (File, Ch);
-                  Append (File_Content, Ch);
-               end if;
+            for I in 1 .. Byte_Count loop
+               declare
+                  C : Character;
+               begin
+                  Character'Read (In_Stream, C);
+                  Append (File_Content, C);
+               end;
             end loop;
 
-            Ada.Text_IO.Close (File);
+            Ada.Streams.Stream_IO.Close (In_File);
 
             declare
                Content_Str : constant String :=
@@ -251,7 +254,7 @@ package body Aged_Edit is
                                   File_Val,
                                   File_EOL,
                                   Similarity_Note => Sim_Note);
-                           Out_File : Ada.Text_IO.File_Type;
+                           Out_File : Ada.Streams.Stream_IO.File_Type;
                         begin
                            --  Delete first to avoid partial
                            --  leftover content from longer file
@@ -260,17 +263,33 @@ package body Aged_Edit is
                                  (File_Val);
                            end if;
 
-                           Ada.Text_IO.Create
-                              (Out_File, Ada.Text_IO.Out_File,
+                           Ada.Streams.Stream_IO.Create
+                              (Out_File, Ada.Streams.Stream_IO.Out_File,
                                File_Val);
-                           Ada.Text_IO.Put
-                              (Out_File, New_Content_Str);
-                           Ada.Text_IO.Close (Out_File);
+                           String'Write
+                              (Ada.Streams.Stream_IO.Stream (Out_File),
+                               New_Content_Str);
+                           Ada.Streams.Stream_IO.Close (Out_File);
 
                            if Diff_Out /= Null_Unbounded_String
                            then
-                              Ada.Text_IO.Put_Line
-                                 (To_String (Diff_Out));
+                              declare
+                                 Diff_Str : constant String :=
+                                    To_String (Diff_Out) & ASCII.LF;
+                                 Stdout_File :
+                                    Ada.Streams.Stream_IO.File_Type;
+                              begin
+                                 Ada.Streams.Stream_IO.Create
+                                    (Stdout_File,
+                                     Ada.Streams.Stream_IO.Out_File,
+                                     "/dev/stdout");
+                                 String'Write
+                                    (Ada.Streams.Stream_IO.Stream
+                                       (Stdout_File),
+                                     Diff_Str);
+                                 Ada.Streams.Stream_IO.Close
+                                    (Stdout_File);
+                              end;
                            end if;
 
                            Ada.Command_Line.Set_Exit_Status

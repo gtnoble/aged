@@ -370,6 +370,11 @@ package body Aged_Match is
       begin
          Identical_Lines (OL, NW, Lead, Trail);
 
+         if Lead + Trail >= NO then
+            R.Kind := No_Match;
+            return R;
+         end if;
+
          for I in 0 .. NF - NO loop
             declare
                TS : Float   := 0.0;

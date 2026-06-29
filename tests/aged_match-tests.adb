@@ -164,6 +164,27 @@ package body Aged_Match.Tests is
          Assert (R.Kind = No_Match,
                  "R-082: rejects old_str > 1000 code points (UTF-8)");
       end;
+
+      --  R-083: Lead+Trail >= NO causes B_Len underflow (range check)
+      --  When old_str == new_str, all lines are identical => Lead=NO.
+      --  If file content is similar enough (>0.95), the similarity
+      --  tier enters the B_Len computation and produces a negative
+      --  value for Natural.  The guard at Lead+Trail>=NO prevents
+      --  this by returning No_Match before the loop.
+      declare
+         --  30-char lines: file has line of all xs, old/new have
+         --  one char diff -> 29/30 = 0.967 similarity > 0.95
+         File_Line : constant String (1 .. 30) := (others => 'x');
+         Diff_Line : constant String := File_Line (1 .. 29) & "y";
+         File_Str  : constant String := File_Line & EOL;
+         Same_Str  : constant String := Diff_Line & EOL;
+      begin
+         R := Try_Similarity_Match
+            (File_Str, Same_Str, Same_Str, EOL);
+         Assert (R.Kind = No_Match,
+                 "R-083: old_str==new_str returns No_Match"
+                 & " when file is similar");
+      end;
    end Run_Test;
 
 end Aged_Match.Tests;

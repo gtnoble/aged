@@ -215,3 +215,26 @@ byte-safe delimiter stdin, Unicode similarity limits, actual similarity-note
 placement, empty-file insertion, no-op and symbolic-link errors, atomic
 replacement, mode preservation, and the real diff header paths. Validated the
 skill with the installed pi loader: loaded successfully with no diagnostics.
+
+## Build 3 — 2026-08-22
+
+### Files modified
+
+- `src/aged_edit.adb`: changed diff stdout emission from `Ada.Text_IO.Put`
+  to the existing raw-byte `Write_All` helper using `GNAT.OS_Lib.Standout`.
+- `tests/cli_tests.sh`: added UTF-8 old/new diff-line assertions.
+- `sdfs/problem_log.md`: recorded PL-010, the double-encoding defect.
+
+### Defect and algorithm note
+
+Diff content is held in byte-oriented Ada `String` values. Text-mode output
+re-encoded each UTF-8 byte as a separate character, turning `c3 a9` into
+`c3 83 c2 a9` (`Ã©`). The descriptor write preserves the original bytes while
+retaining the existing chunking and partial-write handling.
+
+### Verification
+
+- Production rebuild: PASS via `alr exec -- gprbuild -P aged.gpr -f`.
+- AUnit suite: PASS; 4 suites, 0 failures, 0 unexpected errors.
+- CLI acceptance tests: PASS via `bash tests/cli_tests.sh`.
+- UTF-8 stdout byte regression: PASS; stdout preserves UTF-8 bytes and contains no double-encoded sequence.

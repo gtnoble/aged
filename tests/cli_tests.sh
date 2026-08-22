@@ -116,7 +116,10 @@ printf 'café\n---\nCAFÉ\n' | "$BIN" -d --- "$TMP/utf8" \
 assert_rc 'UTF-8 delimiter' 0 "$?"
 [[ "$(od -An -tx1 "$TMP/utf8" | tr -d ' \n')" == '434146c3890a' ]] || \
    fail 'UTF-8: bytes changed incorrectly'
-
+grep -Fqx -- '-café' "$TMP/out" || \
+   fail 'UTF-8: old diff line was not emitted as UTF-8'
+grep -Fqx -- '+CAFÉ' "$TMP/out" || \
+   fail 'UTF-8: new diff line was not emitted as UTF-8'
 : > "$TMP/large"
 for i in $(seq 1 2500); do printf 'filler-%s\n' "$i" >> "$TMP/large"; done
 printf 'needle   \n' >> "$TMP/large"

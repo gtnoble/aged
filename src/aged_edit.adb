@@ -444,8 +444,8 @@ package body Aged_Edit is
                            end if;
 
                            if Diff_Out /= Null_Unbounded_String then
-                              Ada.Text_IO.Put
-                                 (Ada.Text_IO.Standard_Output,
+                              Write_All
+                                 (GNAT.OS_Lib.Standout,
                                   To_String (Diff_Out));
                            end if;
 

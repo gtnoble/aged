@@ -114,3 +114,16 @@ None.
 - **Resolution:** No-op edits now return a non-zero `no effective change` error.
   Empty files accept an empty search string as insertion. Requirements,
   documentation, and acceptance tests now define both behaviors.
+
+### PL-010: UTF-8 diff output is double-encoded
+- **Category:** Defect — output encoding
+- **Priority:** High
+- **Opened:** 2026-08-22
+- **Closed:** 2026-08-22
+- **Description:** The diff was assembled from byte-oriented Ada `String`
+  values, but `Ada.Text_IO.Put` treated each UTF-8 byte as an individual
+  character and re-encoded it on stdout. For example, UTF-8 `c3 a9` became
+  `c3 83 c2 a9`, displaying as `Ã©`.
+- **Resolution:** Replaced the text-mode stdout call with `Write_All` and
+  `GNAT.OS_Lib.Standout`, preserving diff bytes. Added CLI assertions for
+  UTF-8 old and new diff lines.

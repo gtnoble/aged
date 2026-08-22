@@ -16,7 +16,7 @@
 | `tests/aged_utilities_tests.ads` / `.adb` | Unit tests: utilities |
 | `tests/aged_match-tests.ads` / `.adb` | Unit tests: match engine (child package) |
 | `tests/aged_diff_tests.ads` / `.adb` | Unit tests: diff generator |
-| `tests/aged_edit_tests.ads` / `.adb` | Integration tests: edit pipeline |
+| `tests/aged_edit_tests.ads` / `.adb` | Internal edit-pipeline tests |
 | `tests/aged_tests.gpr` | Test project file |
 | `sdfs/component_log.md` | This log |
 | `sdfs/problem_log.md` | Problem/change log |
@@ -77,10 +77,10 @@
 
 | Test suite | Tests | Status |
 |---|---|---|
-| Aged_Utilities | 16 sub-tests (EOL, binary, similarity, split/join, trim, identical lines/chars, normalise, escape) | PASS |
-| Aged_Match | 13 sub-tests (exact, whitespace, fuzzy, similarity, full pipeline) | PASS |
+| Aged_Utilities | 20 sub-tests (including UTF-8 code-point checks) | PASS |
+| Aged_Match | 17 sub-tests (four tiers, UTF-8 limits, boundary guards) | PASS |
 | Aged_Diff | 5 sub-tests (basic replacement, addition, deletion, no-change, similarity note) | PASS |
-| Aged_Edit | 5 sub-tests (EOL detect, binary check, normalise, match, diff integration) | PASS |
+| Aged_Edit | 7 sub-tests (internal edit-pipeline checks) | PASS |
 
 
 ### R-073 man page â 2026-06-27
@@ -167,4 +167,51 @@ ASCII characters (1001 bytes) is now correctly rejected, while a string of
   R-082 1000 code points OK, R-082 multi-byte length limit
 
 **Test results:** All 4 test suites pass (Aged_Utilities: 20 sub-tests,
-Aged_Match: 17 sub-tests, Aged_Diff: 5, Aged_Edit: 5).  No compiler warnings.
+Aged_Match: 17 sub-tests, Aged_Diff: 5, Aged_Edit: 7).  No compiler warnings.
+
+
+## Build 2 — 2026-08-06
+
+### Files modified
+
+- `src/aged_edit.adb`: strict argument parsing, byte-preserving stdin,
+  atomic same-directory replacement, mode preservation, symlink rejection,
+  no-op detection, standard-output writing, and empty-file insertion.
+- `src/aged_match.adb`: dynamic line maps, corrected exact-match occurrence
+  offsets, fuzzy line-boundary validation, and byte-offset similarity splice.
+- `tests/cli_tests.sh`: process-level acceptance suite.
+- Requirements, design, plan, agent skill, man page, test description, and
+  project logs synchronized with the direct CLI contract.
+
+### Algorithm and safety notes
+
+The matcher no longer allocates a fixed 2,000-entry line map. Similarity
+replacement uses the computed byte offset and length rather than rebuilding the
+file from line vectors, preserving separators before and after the replacement.
+Writes use an exclusive temporary file in the target directory, copy source
+permissions, close successfully, and rename atomically. Symbolic links are
+rejected before matching to prevent replacement of the link itself.
+
+### Verification
+
+- Production build: PASS via `alr exec -- gprbuild -P aged.gpr`.
+- CLI acceptance: PASS via `bash tests/cli_tests.sh`.
+- AUnit suite: PASS, 4 registered tests, 0 failures, 0 unexpected errors.
+- CLI coverage includes argument errors, delimiter protocol, no-op,
+  multiline/fuzzy/similarity tiers, empty-file insertion, CRLF, UTF-8, large
+  line counts, binary input, symlink safety, and missing files.
+
+### Corrected coverage record
+
+The current unit-suite logical counts are 20 utility checks, 17 matcher
+checks, 5 diff checks, and 7 edit checks, plus the process-level CLI suite.
+The earlier Build 1 table retained stale 16/13/5 counts and is superseded by
+this record.
+
+### Agent skill synchronization — 2026-08-06
+
+Updated `share/agents/skills/aged/SKILL.md` to document exact operand counts,
+byte-safe delimiter stdin, Unicode similarity limits, actual similarity-note
+placement, empty-file insertion, no-op and symbolic-link errors, atomic
+replacement, mode preservation, and the real diff header paths. Validated the
+skill with the installed pi loader: loaded successfully with no diagnostics.

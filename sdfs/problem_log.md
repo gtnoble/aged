@@ -86,3 +86,31 @@ None.
 - **Resolution:** Replaced test data with long nearly-identical strings
   (30-char repeating patterns with single character difference) to ensure
   per-line similarity exceeds 0.95.
+
+
+### PL-008: CLI contract and filesystem safety defects
+- **Category:** Defect — interface, matching, and file I/O
+- **Priority:** Critical
+- **Opened:** 2026-08-06
+- **Closed:** 2026-08-06
+- **Description:** Direct invocation was documented inconsistently with the
+  removed `edit` subcommand; extra operands were accepted; delimiter input was
+  character-oriented; line mapping had a fixed 2,000-line limit; fuzzy matching
+  could replace a prefix of a longer line; similarity replacement could join
+  adjacent lines; and writes deleted/recreated the target.
+- **Resolution:** Standardized direct invocation, enforced exact argument
+  counts, switched stdin to byte reads, made line maps dynamic, validated
+  fuzzy line boundaries, spliced similarity replacements by byte offset, and
+  implemented same-directory atomic replacement with mode preservation and
+  symbolic-link rejection. Added CLI acceptance coverage.
+
+### PL-009: No-op and empty-file behavior
+- **Category:** Defect — behavior specification
+- **Priority:** Medium
+- **Opened:** 2026-08-06
+- **Closed:** 2026-08-06
+- **Description:** Effective no-op edits returned success, while empty-file
+  insertion was permitted by the CLI but rejected by the matcher.
+- **Resolution:** No-op edits now return a non-zero `no effective change` error.
+  Empty files accept an empty search string as insertion. Requirements,
+  documentation, and acceptance tests now define both behaviors.

@@ -6,19 +6,21 @@ with Ada.Command_Line;
 with Ada.Directories;
 with Ada.Exceptions;
 with Ada.IO_Exceptions;
+with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ada.Streams.Stream_IO;
 
-with Ada.Strings.Unbounded;
+with GNAT.OS_Lib;
 
-with Aged_Match;
 with Aged_Diff;
+with Aged_Match;
 with Aged_Utilities;
 
 package body Aged_Edit is
 
    use Ada.Strings.Unbounded;
    use Aged_Utilities;
+   use type GNAT.OS_Lib.File_Descriptor;
 
    Max_File_Size : constant Long_Long_Integer := 10_485_760;
 
@@ -30,16 +32,233 @@ package body Aged_Edit is
          (Ada.Command_Line.Failure);
    end Error;
 
+   function Image (Value : Integer) return String is
+      Result : constant String := Integer'Image (Value);
+   begin
+      return Result (Result'First + 1 .. Result'Last);
+   end Image;
+
    procedure Usage is
    begin
       Error
-         ("usage: aged [-d DELIM] <file>"
-          & " [<old_str> <new_str>]"
+         ("usage: aged <file> <old_str> <new_str>"
           & ASCII.LF
-          & "  aged -d DELIM <file>"
-          & "     -- reads old_str and new_str from stdin,"
-          & " separated by a line matching DELIM");
+          & "       aged -d DELIM <file>"
+          & ASCII.LF
+          & "  delimiter mode reads old_str and new_str from stdin,"
+          & ASCII.LF
+          & "  separated by a line matching DELIM");
    end Usage;
+
+   function Read_Standard_Input return String is
+      Buffer : String (1 .. 4096);
+      Result : Unbounded_String;
+      Count  : Integer;
+   begin
+      loop
+         Count := GNAT.OS_Lib.Read
+            (GNAT.OS_Lib.Standin, Buffer'Address, Buffer'Length);
+         exit when Count = 0;
+         if Count < 0 then
+            raise Ada.IO_Exceptions.Use_Error;
+         end if;
+         Append (Result, Buffer (Buffer'First .. Buffer'First + Count - 1));
+      end loop;
+
+      return To_String (Result);
+   end Read_Standard_Input;
+
+   procedure Parse_Standard_Input
+      (Input     : String;
+       Delimiter : String;
+       Old_Str   : out Unbounded_String;
+       New_Str   : out Unbounded_String;
+       Found     : out Boolean)
+   is
+      function Is_Delimiter
+         (First : Natural; Last : Natural) return Boolean
+      is
+         Trimmed_Last : Natural := Last;
+      begin
+         while Trimmed_Last >= First
+           and then (Input (Trimmed_Last) = ' '
+             or else Input (Trimmed_Last) = ASCII.HT)
+         loop
+            Trimmed_Last := Trimmed_Last - 1;
+         end loop;
+
+         if Trimmed_Last < First then
+            return Delimiter'Length = 0;
+         elsif Trimmed_Last - First + 1 /= Delimiter'Length then
+            return False;
+         else
+            return Input (First .. Trimmed_Last) = Delimiter;
+         end if;
+      end Is_Delimiter;
+
+      Start      : Natural := Input'First;
+      Line_End   : Natural;
+      Next_Start : Natural;
+      Line_Last  : Natural;
+      Is_Last    : Boolean;
+      In_New     : Boolean := False;
+   begin
+      Old_Str := Null_Unbounded_String;
+      New_Str := Null_Unbounded_String;
+      Found := False;
+
+      while Start <= Input'Last loop
+         Line_End := Start;
+         while Line_End <= Input'Last
+           and then Input (Line_End) /= ASCII.LF
+         loop
+            Line_End := Line_End + 1;
+         end loop;
+
+         Is_Last := Line_End > Input'Last;
+         if Is_Last then
+            Line_Last := Input'Last;
+            Next_Start := Input'Last + 1;
+         else
+            Line_Last := Line_End - 1;
+            Next_Start := Line_End + 1;
+         end if;
+
+         if Line_Last >= Start and then Input (Line_Last) = ASCII.CR then
+            Line_Last := Line_Last - 1;
+         end if;
+
+         if not In_New and then Is_Delimiter (Start, Line_Last) then
+            Found := True;
+            In_New := True;
+         elsif In_New then
+            Append (New_Str, Input (Start .. Next_Start - 1));
+         else
+            Append (Old_Str, Input (Start .. Next_Start - 1));
+         end if;
+
+         Start := Next_Start;
+      end loop;
+   end Parse_Standard_Input;
+
+   procedure Write_All
+      (FD : GNAT.OS_Lib.File_Descriptor;
+       Content : String)
+   is
+      Chunk_Size : constant Positive := 4096;
+      Chunk      : String (1 .. Chunk_Size);
+      Offset     : Natural := Content'First;
+      Amount     : Natural;
+      Written    : Integer;
+      Done       : Natural;
+   begin
+      while Offset <= Content'Last loop
+         Amount := Natural'Min
+            (Chunk_Size, Content'Last - Offset + 1);
+         Done := 0;
+         while Done < Amount loop
+            Chunk (1 .. Amount - Done) :=
+               Content (Offset + Done .. Offset + Amount - 1);
+            Written := GNAT.OS_Lib.Write
+               (FD, Chunk'Address, Integer (Amount - Done));
+            if Written <= 0 then
+               raise Ada.IO_Exceptions.Use_Error;
+            end if;
+            Done := Done + Natural (Written);
+         end loop;
+         Offset := Offset + Amount;
+      end loop;
+   end Write_All;
+
+   procedure Atomic_Write
+      (File_Path : String;
+       Content   : String;
+       Success   : out Boolean)
+   is
+      Directory : constant String :=
+         Ada.Directories.Containing_Directory (File_Path);
+      Pid       : constant String :=
+         Image
+            (GNAT.OS_Lib.Pid_To_Integer
+               (GNAT.OS_Lib.Current_Process_Id));
+      FD        : GNAT.OS_Lib.File_Descriptor := GNAT.OS_Lib.Invalid_FD;
+      Temp_Path : Unbounded_String;
+      Temp_Exists : Boolean := False;
+      FD_Open     : Boolean := False;
+      Created     : Boolean := False;
+   begin
+      Success := False;
+
+      for Attempt in 1 .. 100 loop
+         declare
+            Candidate : constant String := Directory
+               & "/.aged-" & Pid
+               & "-" & Image (Attempt) & ".tmp";
+         begin
+            FD := GNAT.OS_Lib.Create_New_File
+               (Candidate, GNAT.OS_Lib.Binary);
+            if FD /= GNAT.OS_Lib.Invalid_FD then
+               Temp_Path := To_Unbounded_String (Candidate);
+               Temp_Exists := True;
+               FD_Open := True;
+               Created := True;
+               exit;
+            end if;
+         end;
+      end loop;
+
+      if not Created then
+         return;
+      end if;
+
+      Write_All (FD, Content);
+      declare
+         Closed : Boolean;
+      begin
+         GNAT.OS_Lib.Close (FD, Closed);
+         FD_Open := False;
+         if not Closed then
+            raise Ada.IO_Exceptions.Use_Error;
+         end if;
+      end;
+
+      declare
+         Attributes_Copied : Boolean;
+      begin
+         GNAT.OS_Lib.Copy_File_Attributes
+            (File_Path, To_String (Temp_Path), Attributes_Copied,
+             Copy_Timestamp => False, Copy_Permissions => True);
+         if not Attributes_Copied then
+            raise Ada.IO_Exceptions.Use_Error;
+         end if;
+      end;
+
+      declare
+         Renamed : Boolean;
+      begin
+         GNAT.OS_Lib.Rename_File
+            (To_String (Temp_Path), File_Path, Renamed);
+         if not Renamed then
+            raise Ada.IO_Exceptions.Use_Error;
+         end if;
+      end;
+
+      Temp_Exists := False;
+      Success := True;
+   exception
+      when others =>
+         if FD_Open then
+            GNAT.OS_Lib.Close (FD);
+         end if;
+         if Temp_Exists then
+            declare
+               Deleted : Boolean;
+            begin
+               GNAT.OS_Lib.Delete_File
+                  (To_String (Temp_Path), Deleted);
+            end;
+         end if;
+   end Atomic_Write;
 
    procedure Run is
       N_Args     : constant Natural := Ada.Command_Line.Argument_Count;
@@ -49,6 +268,7 @@ package body Aged_Edit is
       Old_Str    : Unbounded_String;
       New_Str    : Unbounded_String;
       Mode_Stdin : Boolean := False;
+      Delim_Found : Boolean := False;
    begin
       if N_Args < 1 then
          Usage;
@@ -66,14 +286,14 @@ package body Aged_Edit is
                return;
             end if;
             Mode_Stdin := True;
-            Delimiter  := To_Unbounded_String
+            Delimiter := To_Unbounded_String
                (Ada.Command_Line.Argument (Next_Arg + 1));
-            File_Path  := To_Unbounded_String
+            File_Path := To_Unbounded_String
                (Ada.Command_Line.Argument (Next_Arg + 2));
-            Next_Arg   := Next_Arg + 3;
+            Next_Arg := Next_Arg + 3;
          else
             File_Path := To_Unbounded_String (Arg);
-            Next_Arg  := Next_Arg + 1;
+            Next_Arg := Next_Arg + 1;
          end if;
       end;
 
@@ -83,53 +303,19 @@ package body Aged_Edit is
             return;
          end if;
 
-         Read_Stdin :
          declare
-            Line        : Unbounded_String;
-            Delim_Str   : constant String := To_String (Delimiter);
-            Delim_Found : Boolean := False;
+            Input : constant String := Read_Standard_Input;
          begin
-            Stdin_Loop :
-            loop
-               begin
-                  Line := To_Unbounded_String
-                     (Ada.Text_IO.Get_Line);
-               exception
-                  when Ada.IO_Exceptions.End_Error =>
-                     if not Delim_Found then
-                        Error ("stdin exhausted"
-                            & " before delimiter");
-                        return;
-                     end if;
-                     exit Stdin_Loop;
-               end;
-
-               if not Delim_Found then
-                  declare
-                     LStr : constant String :=
-                        Trim_Trailing_Whitespace
-                           (To_String (Line));
-                  begin
-                     if LStr = Delim_Str then
-                        Delim_Found := True;
-                     else
-                        if Old_Str /= Null_Unbounded_String then
-                           Append (Old_Str, ASCII.LF);
-                        end if;
-                        Append (Old_Str, Line);
-                     end if;
-                  end;
-               else
-                  if New_Str /= Null_Unbounded_String then
-                     Append (New_Str, ASCII.LF);
-                  end if;
-                  Append (New_Str, Line);
-               end if;
-            end loop Stdin_Loop;
-         end Read_Stdin;
-
+            Parse_Standard_Input
+               (Input, To_String (Delimiter), Old_Str, New_Str,
+                Found => Delim_Found);
+            if not Delim_Found then
+               Error ("stdin exhausted before delimiter");
+               return;
+            end if;
+         end;
       else
-         if Next_Arg + 1 > N_Args then
+         if N_Args /= Next_Arg + 1 then
             Usage;
             return;
          end if;
@@ -144,9 +330,7 @@ package body Aged_Edit is
          Old_Str_Val : constant String := To_String (Old_Str);
          New_Str_Val : constant String := To_String (New_Str);
          File_Val    : constant String := To_String (File_Path);
-
          use type Ada.Directories.File_Size;
-
          File_Size : Ada.Directories.File_Size;
       begin
          if not Ada.Directories.Exists (File_Val) then
@@ -154,8 +338,12 @@ package body Aged_Edit is
             return;
          end if;
 
-         File_Size := Ada.Directories.Size (File_Val);
+         if GNAT.OS_Lib.Is_Symbolic_Link (File_Val) then
+            Error (File_Val & ": symbolic links are not supported");
+            return;
+         end if;
 
+         File_Size := Ada.Directories.Size (File_Val);
          if Long_Long_Integer (File_Size) > Max_File_Size then
             Error (File_Val & ": file too large (>10 MiB)");
             return;
@@ -163,8 +351,7 @@ package body Aged_Edit is
 
          if Old_Str_Val'Length = 0 and then File_Size > 0 then
             Error ("old_str is empty but file exists and is"
-                & " non-empty. An empty old_str is ambiguous"
-                & " (it could match everywhere).");
+                & " non-empty. An empty old_str is ambiguous");
             return;
          end if;
 
@@ -178,7 +365,7 @@ package body Aged_Edit is
             Ada.Streams.Stream_IO.Open
                (In_File, Ada.Streams.Stream_IO.In_File, File_Val);
             Byte_Count := Ada.Streams.Stream_IO.Size (In_File);
-            In_Stream  := Ada.Streams.Stream_IO.Stream (In_File);
+            In_Stream := Ada.Streams.Stream_IO.Stream (In_File);
 
             for I in 1 .. Byte_Count loop
                declare
@@ -192,10 +379,8 @@ package body Aged_Edit is
             Ada.Streams.Stream_IO.Close (In_File);
 
             declare
-               Content_Str : constant String :=
-                  To_String (File_Content);
-               File_EOL    : constant String :=
-                  Detect_EOL (Content_Str);
+               Content_Str : constant String := To_String (File_Content);
+               File_EOL    : constant String := Detect_EOL (Content_Str);
                Norm_Old    : constant String :=
                   Normalise_EOL (Old_Str_Val, File_EOL);
                Norm_New    : constant String :=
@@ -210,25 +395,23 @@ package body Aged_Edit is
                declare
                   Match_Res : constant Match_Result :=
                      Aged_Match.Find_And_Replace
-                        (Content_Str, Norm_Old, Norm_New,
-                         File_EOL);
+                        (Content_Str, Norm_Old, Norm_New, File_EOL);
                begin
                   case Match_Res.Kind is
                      when No_Match | Multiple =>
                         declare
-                           S_Str : constant String :=
+                           Suggestion : constant String :=
                               To_String (Match_Res.Suggestion);
                         begin
-                           if S_Str /= "" then
-                              Error (S_Str);
+                           if Suggestion /= "" then
+                              Error (Suggestion);
                            else
                               Error ("no match found");
                            end if;
                         end;
                         return;
 
-                     when Exact | Whitespace | Fuzzy |
-                          Similarity =>
+                     when Exact | Whitespace | Fuzzy | Similarity =>
                         declare
                            New_Content_Str : constant String :=
                               To_String (Match_Res.New_Text);
@@ -236,60 +419,34 @@ package body Aged_Edit is
                               (if Match_Res.Kind = Similarity
                                then
                                   "## Similarity match ("
-                                  & Natural'Image
-                                     (Natural
-                                        (Match_Res.Similarity_Score
-                                         * 100.0))
-                                     (2 .. Natural'Image
-                                        (Natural
-                                           (Match_Res.Similarity_Score
-                                            * 100.0))'Last)
-                                  & "% similar)."
-                                  & " Verify the replacement."
+                                  & Image
+                                       (Natural
+                                          (Match_Res.Similarity_Score
+                                           * 100.0))
+                                  & "% similar). Verify the replacement."
                                else "");
                            Diff_Out : constant Unbounded_String :=
                               Aged_Diff.Unified_Diff
-                                 (Content_Str,
-                                  New_Content_Str,
-                                  File_Val,
-                                  File_EOL,
-                                  Similarity_Note => Sim_Note);
-                           Out_File : Ada.Streams.Stream_IO.File_Type;
+                                 (Content_Str, New_Content_Str, File_Val,
+                                  File_EOL, Similarity_Note => Sim_Note);
+                           Write_Ok : Boolean;
                         begin
-                           --  Delete first to avoid partial
-                           --  leftover content from longer file
-                           if Ada.Directories.Exists (File_Val) then
-                              Ada.Directories.Delete_File
-                                 (File_Val);
+                           if New_Content_Str = Content_Str then
+                              Error ("no effective change");
+                              return;
                            end if;
 
-                           Ada.Streams.Stream_IO.Create
-                              (Out_File, Ada.Streams.Stream_IO.Out_File,
-                               File_Val);
-                           String'Write
-                              (Ada.Streams.Stream_IO.Stream (Out_File),
-                               New_Content_Str);
-                           Ada.Streams.Stream_IO.Close (Out_File);
+                           Atomic_Write (File_Val, New_Content_Str, Write_Ok);
+                           if not Write_Ok then
+                              Error (File_Val
+                                  & ": unable to replace file safely");
+                              return;
+                           end if;
 
-                           if Diff_Out /= Null_Unbounded_String
-                           then
-                              declare
-                                 Diff_Str : constant String :=
-                                    To_String (Diff_Out) & ASCII.LF;
-                                 Stdout_File :
-                                    Ada.Streams.Stream_IO.File_Type;
-                              begin
-                                 Ada.Streams.Stream_IO.Create
-                                    (Stdout_File,
-                                     Ada.Streams.Stream_IO.Out_File,
-                                     "/dev/stdout");
-                                 String'Write
-                                    (Ada.Streams.Stream_IO.Stream
-                                       (Stdout_File),
-                                     Diff_Str);
-                                 Ada.Streams.Stream_IO.Close
-                                    (Stdout_File);
-                              end;
+                           if Diff_Out /= Null_Unbounded_String then
+                              Ada.Text_IO.Put
+                                 (Ada.Text_IO.Standard_Output,
+                                  To_String (Diff_Out));
                            end if;
 
                            Ada.Command_Line.Set_Exit_Status
@@ -300,8 +457,7 @@ package body Aged_Edit is
             end;
          exception
             when Ada.IO_Exceptions.Name_Error =>
-               Error (File_Val & ": file not found or"
-                   & " cannot be read");
+               Error (File_Val & ": file not found or cannot be read");
             when Ada.IO_Exceptions.Use_Error =>
                Error (File_Val & ": permission denied");
             when E : others =>

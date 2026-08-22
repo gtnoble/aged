@@ -1,7 +1,8 @@
 ---
 name: aged
-description: "Reference for aged, the agent editor CLI tool. Performs string-replacement edits on files using a four-tier matching algorithm (exact, whitespace-flexible, fuzzy-regex, similarity). Designed for LLM coding agents to edit files when the exact byte sequence may not match due to whitespace drift or minor formatting changes. Load when using the aged command to apply edits that the vscode-copilot-chat editFileToolUtils algorithm would accept. Keywords: aged, edit, string replacement, diff, patch, fuzzy match, similarity match, whitespace match, agent editor, file edit, apply edit."
+description: "MANDATORY: Load this skill before every use of the aged command or before editing files with aged. It is the reference for aged's CLI syntax, stdin delimiter protocol, four-tier matching, atomic writes, and safety constraints. Use it whenever a task involves aged, aged edits, string replacement, fuzzy matching, or applying search/replace edits. Do not invoke aged until this skill has been loaded. Keywords: aged, edit, string replacement, diff, patch, fuzzy match, similarity match, whitespace match, agent editor, file edit, apply edit."
 ---
+
 
 # aged — Agent File Editor
 
@@ -24,8 +25,8 @@ unified diff to stdout, and exits.
 aged <file> <old_str> <new_str>
 ```
 
-All three positional arguments are required.  `old_str` and `new_str` are
-passed directly on the command line.
+ARGV mode requires exactly three operands: `<file>`, `<old_str>`, and
+`<new_str>`. Extra operands are rejected.
 
 ### Stdin delimiter mode
 
@@ -34,13 +35,11 @@ aged -d <DELIM> <file>
 ```
 
 `old_str` and `new_str` are read from stdin, separated by a line that matches
-`<DELIM>` exactly (after stripping trailing whitespace from that line).  All
-lines up to the delimiter constitute `old_str`; all remaining lines constitute
-`new_str`.
+`<DELIM>` exactly after stripping trailing spaces and tabs. All lines before
+the delimiter constitute `old_str`; all lines after it constitute `new_str`.
 
-Use the delimiter mode through the `stdin` parameter of the shell tool — never
-via heredocs or `printf` pipelines, which mangle backslash and newline
-interpretation:
+Use delimiter mode through the shell tool's `stdin` parameter. Do not use shell
+pipelines for multiline content:
 
 ```
 shell(command="aged -d '---' file.txt",
@@ -54,7 +53,7 @@ shell(command="aged -d '---' file.txt",
 | Code | Meaning |
 |------|---------|
 | 0 | Edit applied successfully; unified diff emitted to stdout |
-| 1 | Error: no match, multiple matches, file not found, permission denied, binary file, file too large, empty old_str, missing delimiter in stdin, wrong argument count |
+| 1 | Error: no match, multiple matches, file not found, permission denied, binary file, file too large, empty old_str, missing delimiter in stdin, wrong argument count, no effective change, or symbolic-link path |
 
 All errors are reported to stderr prefixed with `error:`.
 
@@ -71,7 +70,7 @@ on zero matches.  All tiers stop on the first success or on a
 | 1 — Exact | Literal substring search | Matches `old_str` as a literal byte sequence anywhere in the file |
 | 2 — Whitespace | Line-split + trailing-ws trim | Splits both file and `old_str` into lines, trims trailing spaces/tabs from each line, slides the trimmed needle over the trimmed haystack.  Leading whitespace is preserved |
 | 3 — Fuzzy | Per-line regex | Constructs a regex where each line of `old_str` is matched literally but trailing `[ \t]*` is optional; newline sequences are `\r?\n`.  Only matches if exactly one hit is found |
-| 4 — Similarity | Sliding-window Levenshtein | If `old_str` ≤ 1000 chars, ≤ 20 lines, and file ≤ 1000 lines: computes per-line similarity over a sliding window.  If average ≥ 95%, replaces the best-matching window.  Diff output prefixed with `## Similarity match (XX% similar)` |
+| 4 — Similarity | Sliding-window Levenshtein | If `old_str` ≤ 1000 Unicode code points, ≤ 20 lines, and file ≤ 1000 lines: computes per-line similarity over a sliding window. If average > 95%, replaces the best-matching window. The diff includes a `## Similarity match (XX% similar)` note. |
 
 ### When each tier triggers
 
@@ -96,8 +95,8 @@ more surrounding context lines to disambiguate.
 On success, stdout receives a unified diff of the change:
 
 ```
---- a/file.txt
-+++ b/file.txt
+--- /path/to/file.txt
++++ /path/to/file.txt
 @@ -3,4 +3,4 @@ context line
  context line
 -old line
@@ -110,9 +109,13 @@ The diff is **line-oriented** for a single contiguous edit.  Identical leading
 and trailing lines of `old_str` and `new_str` are excluded; only the changed
 interior is shown with 3 lines of context by default.
 
-For similarity matches (tier 4), a note precedes the diff header:
+For similarity matches, the note is emitted between the `---`/`+++` file
+headers and the hunk:
 ```
-## Similarity match (96.2% similar)
+--- file.txt
++++ file.txt
+## Similarity match (97% similar). Verify the replacement.
+@@ ...
 ```
 
 ---
@@ -123,13 +126,15 @@ For similarity matches (tier 4), a note precedes the diff header:
 |------------|-------|--------------------|
 | File size | ≤ 10 MiB (10,485,760 bytes) | `error: file too large` |
 | Binary files | No NUL bytes in first 8000 chars | `error: binary file` |
-| Empty old_str | Must be non-empty (or file empty) | `error: empty old_str` |
+| Empty old_str | Rejected for non-empty files; inserts into empty files | `error: empty old_str` |
 | File must exist | — | `error: file not found` |
 | Permission | Must be readable and writable | `error: permission denied` |
+| Symbolic link | Path is rejected without changing the link or target | `error: symbolic links are not supported` |
 
-**No backup file is created.**  `aged` writes the modified content directly
-to the file.  If you need a backup, copy the file before the edit or use
-version control.
+**No backup file is created.** The complete result is written to a
+same-directory temporary file and atomically renamed over the target. Original
+mode bits are preserved; symbolic-link paths are rejected. If you need a
+backup, copy the file before the edit or use version control.
 
 ---
 
@@ -172,19 +177,13 @@ per-line operations.
 
 ### Basic ARGV invocation
 
-```
-shell(command="aged src/file.adb",
-      stdin="")
-```
-
-ARGS: `src/file.adb`, `old_str`, `new_str` are three separate positional
-arguments to the `shell` command, or all could be concatenated in `command`.
-
-Actually, the standard pattern is:
+The command must contain exactly three operands:
 
 ```
 shell(command="aged <file> <old_str> <new_str>")
 ```
+
+Do not add an `edit` subcommand.  Extra operands are rejected.
 
 But for multi-line strings, use the delimiter mode:
 
@@ -216,28 +215,31 @@ context lines in `old_str` to make the match unique.
 All four tiers failed.  This can happen when:
 - The file doesn't contain anything resembling `old_str`
 - The file has been modified beyond what similarity matching can detect (< 95%)
-- `old_str` is too long for tier 4 (over 1000 chars or 20 lines) and shorter
-  tiers all failed
+- `old_str` is too long for tier 4 (over 1000 Unicode code points or 20
+  lines) and shorter tiers all failed
 
 **Solution:** re-read the file with `cat` or `hgrep` to get current content,
 then construct a fresh `old_str` from current text.
 
 ### Empty old_str
 
-An empty `old_str` is ambiguous — it matches at every position.  `aged` rejects
-it (exit 1).  If you intend to insert text at the beginning or end of a
-non-empty file, include a line of context: use `aged file "first line\n" "insertion\nfirst line\n"`.
+An empty `old_str` is rejected for non-empty files because it is ambiguous.
+For an empty file, `aged file "" "new content"` inserts `new content`.
 
-### File rewrites are not atomic
+### File replacement safety
 
-`aged` writes directly to the file.  If the process is interrupted mid-write,
-the file may be truncated.  Run within version control so you can recover.
+`aged` writes the complete result to an exclusive temporary file in the target
+directory, copies the original mode bits, closes the file, and atomically
+renames it over the target. The target is never deleted first. Failed writes
+clean up the temporary file. Symbolic-link paths are rejected rather than
+replaced. No backup file is created.
 
 ### Similarity match edge cases
 
-Tier 4 strips identical leading and trailing lines before comparing.  If the
-search text shares only its middle content with the file, the splice may produce
-an unexpected result.  Always inspect the diff carefully for similarity matches.
+Tier 4 strips identical leading and trailing lines before comparing, then
+splices the replacement using byte offsets.  The implementation preserves line
+boundaries, but similarity edits are inherently approximate; inspect the diff
+carefully.
 
 ### Aged is not an editor
 

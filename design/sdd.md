@@ -147,7 +147,8 @@ tests/ (separate GPR project, withs aged.gpr)
 │   ├── Aged_Utilities_Tests  -- unit tests for shared helpers
 │   ├── Aged_Match.Tests      -- child package unit tests for match engine
 │   ├── Aged_Diff_Tests        -- unit tests for diff generator
-│   └── Aged_Edit_Tests        -- integration tests for edit pipeline
+│   ├── Aged_Edit_Tests        -- internal integration tests
+│   └── cli_tests.sh            -- process-level CLI acceptance tests
 ```
 
 ### 4.2 Package interfaces — summary
@@ -494,8 +495,10 @@ end Aged_Tests;
 - `Aged_Match.Tests` — child package unit tests for the private `Try_*`
   subprograms and full `Find_And_Replace` pipeline
 - `Aged_Diff_Tests` — unit tests for `Unified_Diff`
-- `Aged_Edit_Tests` — integration tests for the edit pipeline
+- `Aged_Edit_Tests` — internal integration tests for the edit pipeline
   (read, match, diff) without spawning a subprocess
+- `cli_tests.sh` — black-box process tests for argument parsing, stdin,
+  matching, atomic replacement, permissions, symlink rejection, and encoding
 
 ---
 
@@ -503,7 +506,7 @@ end Aged_Tests;
 
 | Requirement | Design unit(s) |
 |---|---|
-| R-001 (dispatch) | `aged.adb` |
+| R-001 (direct invocation) | `Aged_Edit.Run` |
 | R-002 (file operand) | `Aged_Edit.Run` |
 | R-003 (ARGV mode) | `Aged_Edit.Run` |
 | R-004 (delimiter flag) | `Aged_Edit.Run` |
@@ -520,7 +523,7 @@ end Aged_Tests;
 | R-016 (no match) | `Aged_Match.Find_And_Replace` |
 | R-020 (unified diff) | `Aged_Diff.Unified_Diff` |
 | R-021 (identical stripping) | `Aged_Utilities.Identical_Lines`, `Aged_Utilities.Identical_Chars` |
-| R-022 (no-change detection) | `Aged_Diff.Unified_Diff` |
+| R-022 (no-change detection) | `Aged_Edit.Run` |
 | R-030 (EOL preservation) | `Aged_Utilities.Detect_EOL` |
 | R-031 (EOL normalisation) | `Aged_Utilities.Normalise_EOL` |
 | R-040 (binary detection) | `Aged_Utilities.Is_Binary` |
@@ -532,6 +535,7 @@ end Aged_Tests;
 | R-055 (wrong arg count) | `Aged_Edit.Run` |
 | R-060 (memory) | `Aged_Edit.Run` |
 | R-061 (file size) | `Aged_Edit.Run` |
+| R-062 (line-map scalability) | `Aged_Match` dynamic line map |
 | R-070 (Ada 2012) | All units |
 | R-071 (no external deps) | All units |
 | R-072 (AUnit tests) | `tests/` sub-package |
@@ -539,6 +543,7 @@ end Aged_Tests;
 | R-080 (UTF-8 encoding) | All units (byte-level safe for tiers 1–3; code-point-aware for tier 4) |
 | R-081 (code-point similarity) | `Aged_Utilities.Similarity` |
 | R-082 (code-point length limits) | `Aged_Match.Try_Similarity_Match` |
+| R-056 (symbolic links) | `Aged_Edit.Run` |
 
 ## 7. Notes
 

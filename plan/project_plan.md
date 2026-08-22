@@ -21,8 +21,8 @@ LLM coding agent can invoke it directly as a shell tool.
 
 ### 1.2 Scope
 
-- **In scope:** `aged <file>`, that reads an `old_str` and
-  `new_str` from stdin (separated by a delimiter), matches `old_str` in the file
+- **In scope:** direct `aged <file> <old_str> <new_str>` invocation and
+  `aged -d <delimiter> <file>` stdin mode.  The tool matches `old_str` in the file
   using a four-tier strategy, replaces it with `new_str`, writes the file, and
   emits a unified diff to stdout. A man page (`aged(1)`) shall be produced and installed to `share/man/man1/`.
 - **Out of scope for this build:** Subcommands other than edit (`read`, `create`
@@ -43,7 +43,7 @@ This document is the sole project plan.  A Test Plan is incorporated within it
 | [SDD] | Software Design Description (`design/sdd.md`, to be produced) |
 | [STD] | Test Description (`tests/test_description.md`, to be produced) |
 | [STR] | Test Report (`tests/test_report.md`, to be produced) |
-| [SDF] | Component development log (`sdfs/edit_tool.sdf.md`) |
+| [SDF] | Component development log (`sdfs/component_log.md`) |
 | [PL]  | Problem/change log (`sdfs/problem_log.md`) |
 | [VCC] | vscode-copilot-chat source: `src/extension/tools/node/editFileToolUtils.tsx` |
 
@@ -113,7 +113,7 @@ are stripped from the diff.  A unified diff is generated and returned.
 |---|---|
 | OS | Linux (Ubuntu, x86_64) |
 | Compiler | GNAT FSF (via `gcc-gnat`) |
-| Build | `gprbuild` with Alire-managed project |
+| Build | `alr exec -- gprbuild` with Alire-managed project |
 | Editor | acme / plan9port |
 | Version control | git |
 | Project library | This repository (`/home/gtnoble/Projects/aged`) |
@@ -182,8 +182,8 @@ with interface stabilisation.
 
 ### 4.9 Integration testing
 
-Integrate all packages into the final binary.  Test the full `edit`
- end-to-end via shell invocation.  Cover: one-line edit, multi-line
+Integrate all packages into the final binary.  Test the full edit operation
+end-to-end through `tests/cli_tests.sh`.  Cover: one-line edit, multi-line
 edit, edit at file boundaries, edit with Unicode, edit on empty file, error
 cases (file not found, no match, multiple matches).
 

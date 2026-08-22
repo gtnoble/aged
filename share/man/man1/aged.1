@@ -37,7 +37,8 @@ any trailing whitespace from that line).
 .PP
 On success the modified content is written back to the file and a
 unified diff is emitted to standard output.
-No backup file is created.
+Writes use an atomic same-directory replacement and preserve the original
+mode bits.  Symbolic-link paths are rejected.  No backup file is created.
 .
 .SH OPTIONS
 .
@@ -96,7 +97,8 @@ Successful edit.
 .B 1
 Error (file not found, permission denied, no match, multiple matches,
 binary file, file too large, empty \fIold_str\fP, missing delimiter,
-wrong argument count, or any other failure).
+wrong argument count, symbolic link, no effective change, or any other
+failure).
 .
 .SH ERROR CONDITIONS
 .
@@ -120,7 +122,8 @@ The file contains a null byte (0x00) within the first 8000 bytes.
 Empty old_str
 .I old_str
 is empty but the target file is non-empty; an empty search string
-is ambiguous (it could match at every position).
+is ambiguous.  An empty search string on an empty file inserts
+.I new_str .
 .
 .TP
 Missing delimiter (stdin mode)
@@ -231,3 +234,9 @@ was written using Ada 2012.
 .SH SEE ALSO
 .BR diff (1),
 .BR patch (1)
+
+.SH SAFETY
+The target is never deleted before replacement.  The complete output is
+written to a temporary file in the target directory, then renamed atomically.
+The original permission bits are copied to the replacement.  Symbolic-link
+paths are rejected.

@@ -2,6 +2,7 @@
 --  Four-tier string-matching engine for aged.
 ------------------------------------------------------------------------
 
+with Ada.Containers.Vectors;
 with Ada.Strings.Fixed;
 
 with GNAT.Regpat;
@@ -17,30 +18,26 @@ package body Aged_Match is
    use type GNAT.Regpat.Match_Location;
 
    Sim_Threshold : constant Float := 0.95;
-   Max_Map       : constant := 2000;
 
-   type OA is array (Natural range <>) of Natural;
-   type LA is array (Natural range <>) of Natural;
+   package Natural_Vectors is
+      new Ada.Containers.Vectors (Natural, Natural);
 
    type Line_Map is record
-      N       : Natural;
-      Offsets : OA (0 .. Max_Map);
-      Lengths : LA (0 .. Max_Map);
+      Offsets : Natural_Vectors.Vector;
+      Lengths : Natural_Vectors.Vector;
    end record;
 
    function Build_Line_Map
       (Text : String; EOL : String) return Line_Map
    is
-      LV : constant Line_Vector := Split_Lines (Text, EOL);
-      NL : constant Natural     := LV_Length (LV);
+      LV  : constant Line_Vector := Split_Lines (Text, EOL);
       Map : Line_Map;
       Off : Natural := Text'First;
    begin
-      Map.N := NL;
-      for I in 0 .. NL - 1 loop
-         Map.Offsets (I) := Off;
-         Map.Lengths (I) := Length (LV_Element (LV, I));
-         Off := Off + Map.Lengths (I) + EOL'Length;
+      for I in 0 .. LV_Length (LV) - 1 loop
+         Map.Offsets.Append (Off);
+         Map.Lengths.Append (Length (LV_Element (LV, I)));
+         Off := Off + Map.Lengths.Element (I) + EOL'Length;
       end loop;
 
       return Map;
@@ -51,11 +48,11 @@ package body Aged_Match is
    function Try_Exact_Match
       (Text, Old_Str, New_Str : String) return Match_Result
    is
-      C : Natural := 0;
-      I : Natural := Text'First;
-      P : Natural;
+      C      : Natural := 0;
+      I      : Natural := Text'First;
+      P      : Natural;
       Best_P : Natural := 0;
-      R       : Match_Result;
+      R      : Match_Result;
    begin
       if Old_Str'Length = 0 then
          R.Kind := No_Match;
@@ -137,6 +134,11 @@ package body Aged_Match is
       R  : Match_Result;
       BL : Natural := 0;
    begin
+      if NO > NH then
+         R.Kind := No_Match;
+         return R;
+      end if;
+
       for I in 0 .. NH - 1 loop
          LV_Append (HT, To_Unbounded_String
             (Trim_Trailing_Whitespace
@@ -211,11 +213,11 @@ package body Aged_Match is
                LV_Append (MN, LV_Element (NL, I));
             end loop;
 
-            SI := Map.Offsets (SL);
+            SI := Map.Offsets.Element (SL);
             if EL >= NH then
                EI := Text'Last + 1;
             else
-               EI := Map.Offsets (EL);
+               EI := Map.Offsets.Element (EL);
             end if;
 
             R.Kind := Whitespace;
@@ -262,10 +264,9 @@ package body Aged_Match is
           else Old_Str);
       HTE : constant Boolean := OT_Trim'Length < Old_Str'Length;
    begin
-
       declare
          OL  : constant Line_Vector := Split_Lines (OT_Trim, EOL);
-         NL  : constant Natural     := LV_Length (OL);
+         NL  : constant Natural := LV_Length (OL);
          Ptn : Unbounded_String;
          R   : Match_Result;
       begin
@@ -278,7 +279,7 @@ package body Aged_Match is
                if I < NL - 1 or else HTE then
                   Append (Ptn, "[ \t]*\r?\n");
                else
-                  Append (Ptn, "[ \t]*");
+                  Append (Ptn, "[ \t]*(\r?\n|$)");
                end if;
             end;
          end loop;
@@ -287,19 +288,53 @@ package body Aged_Match is
             CT : Natural := 0;
             BS : Natural := 0;
             BE : Natural := 0;
+            Valid_BS : Natural := 0;
+            Valid_BE : Natural := 0;
             SO : Natural := Text'First;
             MA : GNAT.Regpat.Match_Array (0 .. 0)
                := (0 => GNAT.Regpat.No_Match);
-            MC : constant GNAT.Regpat.Pattern_Matcher
-               := GNAT.Regpat.Compile
-                  (To_String (Ptn), GNAT.Regpat.Multiple_Lines);
+            MC : constant GNAT.Regpat.Pattern_Matcher :=
+               GNAT.Regpat.Compile
+                  (To_String (Ptn));
          begin
             loop
                GNAT.Regpat.Match (MC, Text, MA, SO);
                exit when MA (0) = GNAT.Regpat.No_Match;
-               CT := CT + 1;
                BS := MA (0).First;
                BE := MA (0).Last;
+               declare
+                  FL : constant Line_Vector := Split_Lines (Text, EOL);
+                  Map : constant Line_Map := Build_Line_Map (Text, EOL);
+                  Start_Line : Natural := 0;
+                  Valid : Boolean := False;
+               begin
+                  for I in 0 .. Natural (Map.Offsets.Length) - 1 loop
+                     if Map.Offsets.Element (I) = BS then
+                        Start_Line := I;
+                        exit;
+                     end if;
+                  end loop;
+
+                  if Start_Line + NL <= LV_Length (FL) then
+                     Valid := True;
+                     for J in 0 .. NL - 1 loop
+                        if Trim_Trailing_Whitespace
+                           (To_String
+                              (LV_Element (FL, Start_Line + J))) /=
+                           Trim_Trailing_Whitespace
+                              (To_String (LV_Element (OL, J)))
+                        then
+                           Valid := False;
+                        end if;
+                     end loop;
+                  end if;
+
+                  if Valid then
+                     CT := CT + 1;
+                     Valid_BS := BS;
+                     Valid_BE := BE;
+                  end if;
+               end;
                SO := MA (0).Last + 1;
                exit when SO > Text'Last;
             end loop;
@@ -317,10 +352,12 @@ package body Aged_Match is
                return R;
             end if;
 
+            BS := Valid_BS;
+            BE := Valid_BE;
             R.Kind := Fuzzy;
             R.Position.Start_Index := BS;
             R.Position.End_Index   := BE;
-            R.Position.Text        := To_Unbounded_String (New_Str);
+            R.Position.Text := To_Unbounded_String (New_Str);
             declare
                B : constant String :=
                   (if BS = Text'First then ""
@@ -328,9 +365,20 @@ package body Aged_Match is
                A : constant String :=
                   (if BE = Text'Last then ""
                    else Text (BE + 1 .. Text'Last));
+               Keep_EOL : constant Boolean :=
+                  (not HTE)
+                  and then BE >= Text'First + EOL'Length
+                  and then Text
+                     (BE - EOL'Length + 1 .. BE) = EOL
+                  and then (New_Str'Length < EOL'Length
+                    or else New_Str
+                       (New_Str'Last - EOL'Length + 1 .. New_Str'Last)
+                       /= EOL);
+               Replacement : constant String :=
+                  (if Keep_EOL then New_Str & EOL else New_Str);
             begin
                R.New_Text := To_Unbounded_String
-                  (B & New_Str & A);
+                  (B & Replacement & A);
             end;
 
             return R;
@@ -413,7 +461,7 @@ package body Aged_Match is
                end;
             end;
 
-            S_Off := S_Off + Map.Lengths (I) + EOL'Length;
+            S_Off := S_Off + Map.Lengths.Element (I) + EOL'Length;
          end loop;
 
          if B_Ln < 0 then
@@ -423,27 +471,24 @@ package body Aged_Match is
 
          declare
             MN : Line_Vector;
-            MS : constant Natural := B_Ln - Lead;
-            AI : constant Natural := MS + NO - Trail;
          begin
             for K in Lead .. LV_Length (NW) - 1 - Trail loop
                LV_Append (MN, LV_Element (NW, K));
             end loop;
 
             declare
-               Before_Str : constant String :=
-                  (if B_Ln = 0 then ""
-                   else To_String (Join_Lines
-                      (LV_Slice (FL, 0, B_Ln - 1), EOL)));
-               Middle_Str : constant String :=
+               Replacement : constant String :=
                   To_String (Join_Lines (MN, EOL));
-               Full_After : constant String :=
-                  (if AI >= NF then ""
-                   else EOL & To_String (Join_Lines
-                      (LV_Slice (FL, AI, LV_Length (FL) - 1), EOL)));
+               Before : constant String :=
+                  (if B_Off = Text'First then ""
+                   else Text (Text'First .. B_Off - 1));
+               After_Start : constant Natural := B_Off + B_Len;
+               After : constant String :=
+                  (if After_Start > Text'Last then ""
+                   else Text (After_Start .. Text'Last));
             begin
                R.New_Text := To_Unbounded_String
-                  (Before_Str & Middle_Str & Full_After);
+                  (Before & Replacement & After);
             end;
 
             R.Kind             := Similarity;
@@ -475,11 +520,18 @@ package body Aged_Match is
    is
       R : Match_Result;
    begin
-      if Old_Str'Length = 0 then
+      if File_Content'Length = 0 and then Old_Str'Length = 0 then
+         R.Kind := Exact;
+         R.New_Text := To_Unbounded_String (New_Str);
+         R.Position.Start_Index := File_Content'First;
+         R.Position.End_Index := File_Content'First - 1;
+         return R;
+      elsif Old_Str'Length = 0 then
          R.Kind := No_Match;
          R.Suggestion := To_Unbounded_String ("Empty search string");
          return R;
       end if;
+
       R := Try_Exact_Match (File_Content, Old_Str, New_Str);
       if R.Kind /= No_Match then
          return R;
@@ -503,7 +555,7 @@ package body Aged_Match is
          return R;
       end if;
 
-      R.Kind       := No_Match;
+      R.Kind := No_Match;
       R.Suggestion := To_Unbounded_String
          ("No match found. Try making your search string more"
           & " specific or checking for whitespace differences.");

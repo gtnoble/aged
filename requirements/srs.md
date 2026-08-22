@@ -26,7 +26,7 @@ stdout/stderr.
 
 This document specifies the functional behaviour, input/output formats
 and protocol, error conditions, performance bounds, and resource constraints
-of the `aged` tool..
+of the `aged` tool.
 
 ## 2. Referenced Documents
 
@@ -44,18 +44,16 @@ is stated in brackets.
 
 ### 3.1 Capability requirements — invocation and I/O
 
-**R-001 — Subcommand dispatch.**  The program shall recognise `edit` as
-the first positional argument after the program name.  [Test]
+**R-001 — Direct invocation.**  The program shall accept direct invocation
+without a subcommand.  Valid forms are `aged <file> <old_str> <new_str>`
+and `aged -d <delimiter> <file>`.  [Test]
 
-**R-002 — File operand.**  The file to edit shall be a positional argument.
-When `--delimiter` is not used, the file is the second positional argument.
-When `--delimiter` is used, the file is the second positional argument
-(after the delimiter value).  The path may be relative (resolved against
-the current working directory) or absolute.  [Test]
+**R-002 — File operand.**  In ARGV mode the file is the first operand.  In
+delimiter mode the file follows the delimiter value.  The path may be relative
+or absolute.  [Test]
 
-**R-003 — ARGV mode (no delimiter).**  When the `--delimiter` flag is not
-present, `old_str` and `new_str` shall be supplied as the third and fourth
-positional arguments.  Each argument is a literal string.  [Test]
+**R-003 — ARGV mode.**  ARGV mode shall require exactly three operands:
+`<file>`, `<old_str>`, and `<new_str>`.  Each string is literal.  [Test]
 
 **R-004 — Delimiter flag.**  The program shall accept a `--delimiter` (short
 form `-d`) option whose value is a string used to separate `old_str` from
@@ -76,8 +74,10 @@ change.  On error, stderr shall contain a human-readable error message.
 Stdout on error shall be empty or contain only diagnostic context.  [Test]
 
 **R-008 — File mutation.**  On success, the target file on disk shall contain
-the post-edit content.  The original file content prior to the edit shall not
-be retained (no backup file is created).  [Test]
+the post-edit content.  Replacement shall use a same-directory temporary file
+and atomic rename; original mode bits shall be preserved.  Symbolic-link paths
+shall be rejected without changing the link or its referent.  No backup file is
+created.  [Test]
 
 ---
 
@@ -105,13 +105,14 @@ as in R-011.  [Test]
 **R-013 — Line-by-line fuzzy match (tier 3).**  The program shall construct
 a regex pattern where each line of `old_str` is matched literally but
 trailing spaces/tabs on each line are optional and newline sequences are
-flexible (`\r?\n`).  If exactly one match is found, it shall be used.
-Multi-match errors apply as in R-011.  [Test]
+flexible (`\r?\n`).  The final search line shall not match a prefix of a
+longer line.  If exactly one match is found, it shall be used.  Multi-match
+errors apply as in R-011.  [Test]
 
 **R-014 — Similarity match (tier 4).**  If all preceding tiers fail, and
-`old_str` is 1000 characters or fewer and contains 20 or fewer lines, and
-the file contains 1000 or fewer lines, the program shall compute Levenshtein
-distance on each line against a sliding window of lines in the file.
+`old_str` is 1000 Unicode code points or fewer and contains 20 or fewer lines,
+and the file contains 1000 or fewer lines, the program shall compute
+Levenshtein distance on each line against a sliding window of lines in the file.
 If the average per-line similarity exceeds 0.95, the best-matching window
 shall be replaced.  [Test]
 
@@ -182,10 +183,12 @@ no content follows the delimiter line, `new_str` shall be treated as the
 empty string (replacement = deletion).  This is not an error condition.
 [Test]
 
-**R-054 — Missing old_str.**  If `old_str` is empty and the target file
-exists and is non-empty, the program shall report an error (empty old_str
-with an existing non-empty file is ambiguous — it could mean "match the
-empty string" which would match everywhere).  [Test]
+**R-054 — Empty old_str.**  If `old_str` is empty and the target file is
+non-empty, the program shall report an error.  If the target file is empty,
+an empty `old_str` shall insert `new_str`.  [Test]
+
+**R-056 — Symbolic links.**  The program shall reject a symbolic-link path
+before editing and leave both the link and its referent unchanged.  [Test]
 
 **R-055 — Wrong argument count.**  If the wrong number of arguments is
 provided for the chosen mode, the program shall report a usage message to
@@ -200,6 +203,10 @@ No streaming.  [Inspection]
 
 **R-061 — File size.**  The program shall refuse to edit files larger than
 10 MiB, reporting an error.  [Test]
+
+**R-062 — Line-map scalability.**  Matching shall support every line count
+permitted by the 10 MiB file-size limit without a fixed 2,000-line ceiling.
+[Inspection/Test]
 
 ---
 
@@ -243,18 +250,18 @@ bytes.  [Test]
 
 | Requirement | Verification method | Test case(s) |
 |---|---|---|
-| R-001 | Test | TC-001 |
-| R-002 | Test | TC-002 |
-| R-003 | Test | TC-010 |
+| R-001 | Test | TC-001, TC-002 |
+| R-002 | Test | TC-002, TC-011 |
+| R-003 | Test | TC-002, TC-055, TC-056 |
 | R-004 | Test | TC-011 |
-| R-005 | Test | TC-012–TC-014 |
+| R-005 | Test | TC-011–TC-014 |
 | R-006 | Test | all |
 | R-007 | Test | TC-020–TC-023 |
 | R-008 | Test | all |
 | R-010 | Test | TC-100 |
 | R-011 | Test | TC-101, TC-102 |
 | R-012 | Test | TC-103 |
-| R-013 | Test | TC-104 |
+| R-013 | Test | TC-104, TC-107 |
 | R-014 | Test | TC-105 |
 | R-015 | Test | TC-105 |
 | R-016 | Test | TC-106 |
@@ -268,16 +275,18 @@ bytes.  [Test]
 | R-051 | Test | TC-051 |
 | R-052 | Test | TC-052 |
 | R-053 | Test | TC-053 |
-| R-054 | Test | TC-054 |
-| R-055 | Test | TC-055 |
+| R-054 | Test | TC-054, TC-057 |
+| R-055 | Test | TC-055, TC-056 |
 | R-060 | Inspection | — |
 | R-061 | Test | TC-061 |
+| R-062 | Inspection/Test | TC-108 |
 | R-071 | Inspection | — |
 | R-072 | Inspection | — |
 | R-073 | Inspection | — |
 | R-080 | Inspection | — |
 | R-081 | Test | TC-080 |
 | R-082 | Test | TC-081 |
+| R-056 | Test | TC-059 |
 
 ## 5. Requirements Traceability
 

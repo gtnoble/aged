@@ -25,8 +25,8 @@ grep, glob, etc.) are out of scope for the current build.
 
 ```
 src/
-├── aged.adb                  # Main dispatcher (arg parsing, dispatch)
-├── aged_edit.ads / .adb      # "edit" orchestrator
+├── aged.adb                  # Main entry point
+├── aged_edit.ads / .adb      # CLI edit orchestrator
 ├── aged_match.ads / .adb     # Four-tier matching engine
 ├── aged_diff.ads / .adb      # Unified diff generator
 └── aged_utilities.ads / .adb # Shared helpers (EOL, binary, similarity, lines)
@@ -34,10 +34,11 @@ src/
 tests/
 ├── aged_tests.gpr            # Test project (aggregate of aged.gpr)
 ├── aged_test_harness.adb     # AUnit runner
-├── aged_utilities_tests.*    # 16 unit tests
-├── aged_match-tests.*        # 13 unit tests (child of Aged_Match)
+├── aged_utilities_tests.*    # 20 unit tests
+├── aged_match-tests.*        # 17 unit tests (child of Aged_Match)
 ├── aged_diff_tests.*         # 5 unit tests
-├── aged_edit_tests.*         # 5 integration tests
+├── aged_edit_tests.*         # 7 internal integration tests
+├── cli_tests.sh              # process-level CLI acceptance tests
 └── test_description.md       # Test plan (STD)
 
 share/man/man1/aged.1         # Man page
@@ -54,7 +55,7 @@ config/aged_config.h          # C header
 
 ---
 
-## Architecture: The `edit` Subcommand
+## Architecture: The aged edit operation
 
 ### Invocation
 
@@ -112,16 +113,17 @@ No compiler warnings of any kind are tolerated in production code.  Use
 ### Build Commands
 
 ```sh
-# Build
-gprbuild -P aged.gpr
-
-# Build and run tests
-gprbuild -P tests/aged_tests.gpr
+# Build production and tests
+alr exec -- gprbuild -P aged.gpr
+alr exec -- gprbuild -P tests/aged_tests.gpr
 ./tests/aged_test_harness
 
+# CLI acceptance tests
+bash tests/cli_tests.sh
+
 # Quick smoke test
-echo "hello world" > /tmp/test.txt
-echo "hello"$'\n'"HELLO" | ./bin/aged -d '---' /tmp/test.txt
+printf 'hello world\n' > /tmp/test.txt
+printf 'hello\n---\nHELLO\n' | ./bin/aged -d --- /tmp/test.txt
 cat /tmp/test.txt
 ```
 
@@ -148,7 +150,7 @@ cat /tmp/test.txt
 2. Tests live in `tests/` with the naming convention `aged_<unit>_tests.ads/.adb`.
 3. Test packages are **child packages** of the unit under test when they
    need access to private declarations (e.g. `Aged_Match.Tests`).
-4. Run the full test suite before committing: `gprbuild -P tests/aged_tests.gpr && ./tests/aged_test_harness`.
+4. Run the full test suite before committing: `alr exec -- gprbuild -P aged.gpr && alr exec -- gprbuild -P tests/aged_tests.gpr && ./tests/aged_test_harness && bash tests/cli_tests.sh`.
 5. All tests must pass clean — no failures, no errors.
 
 ### Problem/Change Log
@@ -193,7 +195,21 @@ Update `sdfs/component_log.md` at the end of each work session with:
 2. **Unified diff is line-oriented** for a single contiguous edit.  If
    old_str and new_str differ in line count, the diff still shows `-`/`+` ranges.
 3. **Similarity match** strips identical leading/trailing lines before
-   comparing but the replacement splice has edge cases with mismatched
-   leading/trailing context.  Test thoroughly when modifying tier 4.
+   comparing and then splices by byte offset.  It is approximate by design;
+   inspect similarity diffs carefully when modifying tier 4.
 4. **No session/daemon mode.**  The tool is a one-shot Unix filter.  Each
    invocation reads the file, edits, writes, and exits.
+
+## CLI safety and invocation rules
+
+Use exactly one invocation per edit.  The canonical forms are:
+
+```text
+aged <file> <old_str> <new_str>
+aged -d <delimiter> <file>
+```
+
+There is no `edit` subcommand.  Delimiter input must contain a delimiter line
+and should be supplied through the shell tool's `stdin` field.  Extra arguments
+are rejected.  Successful writes are atomic, preserve mode bits, and reject
+symbolic-link paths.

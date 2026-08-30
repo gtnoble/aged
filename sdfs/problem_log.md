@@ -6,6 +6,19 @@ None.
 
 ## Closed Items
 
+### PL-011: Repeated delimiter lines accepted
+- **Category:** Defect — input validation
+- **Priority:** Medium
+- **Opened:** 2026-08-30
+- **Closed:** 2026-08-30
+- **Description:** Delimiter mode accepted multiple matching delimiter
+  lines, treating every line after the first delimiter as replacement
+  content. This allowed ambiguous stdin input to modify the target file.
+- **Resolution:** Delimiter parsing now tracks whether zero, one, or
+  multiple delimiter lines have occurred. A second matching line causes
+  an error before file validation or editing. Added CLI coverage and
+  synchronized requirements and documentation.
+
 ### PL-001: File reading drops newlines
 - **Category:** Defect — algorithm implementation
 - **Priority:** Critical

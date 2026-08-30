@@ -46,6 +46,7 @@ captures stdout, stderr, exit status, and resulting bytes.  It covers:
 | Extra ARGV argument | exit 1, usage error, file unchanged |
 | No effective change | exit 1, diagnostic on stderr |
 | Delimiter edit | exit 0, delimiter excluded from both strings |
+| Multiple delimiter lines | exit 1, diagnostic, file unchanged |
 | Missing delimiter | exit 1, file unchanged |
 | Multiline ARGV edit | exact multiline replacement |
 | Fuzzy prefix rejection | longer non-whitespace suffix is not matched |
@@ -68,7 +69,7 @@ captures stdout, stderr, exit status, and resulting bytes.  It covers:
 | R-020–R-022 | Aged_Diff_Tests and CLI diff/no-op cases |
 | R-030–R-031 | Aged_Utilities_Tests and CLI CRLF case |
 | R-040 | Aged_Utilities_Tests and CLI binary case |
-| R-050–R-056 | CLI error, delimiter, empty, argument, and symlink cases |
+| R-050–R-057 | CLI error, delimiter, empty, argument, and symlink cases |
 | R-060–R-062 | Source inspection and CLI large-file case |
 | R-071–R-073 | Source/test/man-page inspection |
 | R-080–R-082 | Aged_Utilities.Tests, Aged_Match.Tests, and CLI UTF-8 case |

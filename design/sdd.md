@@ -419,9 +419,10 @@ procedure Run;
 2. Read old_str and new_str:
    a. If mode = ARGV: use the values directly from step 1b.
    b. If mode = DELIMITER: read stdin line by line.
-        Accumulate lines into old_str until a line matches delimiter_value.
-        Accumulate remaining lines into new_str.
-        If EOF reached before delimiter → error (R-052).
+        Track delimiter matches while accumulating old_str before the
+        first match and new_str after it.  A second matching line
+        causes an immediate error (R-057); EOF before the first match
+        causes an error (R-052).
 3. Validate: reject empty old_str if file exists and is non-empty (R-054).
 4. Read file:
    a. Open file, check existence (R-050).
@@ -530,6 +531,7 @@ end Aged_Tests;
 | R-050 (file not found) | `Aged_Edit.Run` |
 | R-051 (permission denied) | `Aged_Edit.Run` |
 | R-052 (missing delimiter) | `Aged_Edit.Run` |
+| R-057 (multiple delimiters) | `Aged_Edit.Run` |
 | R-053 (empty new_str) | `Aged_Edit.Run` |
 | R-054 (empty old_str) | `Aged_Edit.Run` |
 | R-055 (wrong arg count) | `Aged_Edit.Run` |

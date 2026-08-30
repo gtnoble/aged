@@ -66,7 +66,7 @@ aged [-d DELIM] <file> [<old_str> <new_str>]
 Two modes:
 - **ARGV mode:** `aged <file> <old_str> <new_str>`
 - **Stdin delimiter mode:** `aged -d DELIM <file>` — reads old_str and
-  new_str from stdin, separated by a line matching DELIM.
+  new_str from stdin, separated by exactly one line matching DELIM.
 
 ### Processing Pipeline
 
@@ -209,7 +209,8 @@ aged <file> <old_str> <new_str>
 aged -d <delimiter> <file>
 ```
 
-There is no `edit` subcommand.  Delimiter input must contain a delimiter line
-and should be supplied through the shell tool's `stdin` field.  Extra arguments
+There is no `edit` subcommand.  Delimiter input must contain exactly one
+delimiter line and should be supplied through the shell tool's `stdin` field.
+Additional matching delimiter lines are errors.  Extra arguments
 are rejected.  Successful writes are atomic, preserve mode bits, and reject
 symbolic-link paths.

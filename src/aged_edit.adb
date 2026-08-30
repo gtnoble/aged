@@ -24,6 +24,9 @@ package body Aged_Edit is
 
    Max_File_Size : constant Long_Long_Integer := 10_485_760;
 
+   type Delimiter_Parse_Status is
+     (No_Delimiter, One_Delimiter, Multiple_Delimiters);
+
    procedure Error (Msg : String) is
    begin
       Ada.Text_IO.Put_Line
@@ -47,7 +50,7 @@ package body Aged_Edit is
           & ASCII.LF
           & "  delimiter mode reads old_str and new_str from stdin,"
           & ASCII.LF
-          & "  separated by a line matching DELIM");
+          & "  separated by exactly one line matching DELIM");
    end Usage;
 
    function Read_Standard_Input return String is
@@ -73,7 +76,7 @@ package body Aged_Edit is
        Delimiter : String;
        Old_Str   : out Unbounded_String;
        New_Str   : out Unbounded_String;
-       Found     : out Boolean)
+       Status    : out Delimiter_Parse_Status)
    is
       function Is_Delimiter
          (First : Natural; Last : Natural) return Boolean
@@ -101,11 +104,10 @@ package body Aged_Edit is
       Next_Start : Natural;
       Line_Last  : Natural;
       Is_Last    : Boolean;
-      In_New     : Boolean := False;
    begin
       Old_Str := Null_Unbounded_String;
       New_Str := Null_Unbounded_String;
-      Found := False;
+      Status := No_Delimiter;
 
       while Start <= Input'Last loop
          Line_End := Start;
@@ -128,10 +130,14 @@ package body Aged_Edit is
             Line_Last := Line_Last - 1;
          end if;
 
-         if not In_New and then Is_Delimiter (Start, Line_Last) then
-            Found := True;
-            In_New := True;
-         elsif In_New then
+         if Is_Delimiter (Start, Line_Last) then
+            if Status = No_Delimiter then
+               Status := One_Delimiter;
+            else
+               Status := Multiple_Delimiters;
+               return;
+            end if;
+         elsif Status = One_Delimiter then
             Append (New_Str, Input (Start .. Next_Start - 1));
          else
             Append (Old_Str, Input (Start .. Next_Start - 1));
@@ -268,7 +274,7 @@ package body Aged_Edit is
       Old_Str    : Unbounded_String;
       New_Str    : Unbounded_String;
       Mode_Stdin : Boolean := False;
-      Delim_Found : Boolean := False;
+      Delim_Status : Delimiter_Parse_Status := No_Delimiter;
    begin
       if N_Args < 1 then
          Usage;
@@ -308,11 +314,17 @@ package body Aged_Edit is
          begin
             Parse_Standard_Input
                (Input, To_String (Delimiter), Old_Str, New_Str,
-                Found => Delim_Found);
-            if not Delim_Found then
-               Error ("stdin exhausted before delimiter");
-               return;
-            end if;
+                Status => Delim_Status);
+            case Delim_Status is
+               when No_Delimiter =>
+                  Error ("stdin exhausted before delimiter");
+                  return;
+               when Multiple_Delimiters =>
+                  Error ("stdin contains multiple delimiter lines");
+                  return;
+               when One_Delimiter =>
+                  null;
+            end case;
          end;
       else
          if N_Args /= Next_Arg + 1 then

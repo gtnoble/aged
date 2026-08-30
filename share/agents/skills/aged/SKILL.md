@@ -35,8 +35,10 @@ aged -d <DELIM> <file>
 ```
 
 `old_str` and `new_str` are read from stdin, separated by a line that matches
-`<DELIM>` exactly after stripping trailing spaces and tabs. All lines before
-the delimiter constitute `old_str`; all lines after it constitute `new_str`.
+`<DELIM>` exactly after stripping trailing spaces and tabs. Exactly one
+matching delimiter line is permitted. All lines before it constitute
+`old_str`; all lines after it constitute `new_str`. A second matching
+delimiter line is an error.
 
 Use delimiter mode through the shell tool's `stdin` parameter. Do not use shell
 pipelines for multiline content:
@@ -53,7 +55,7 @@ shell(command="aged -d '---' file.txt",
 | Code | Meaning |
 |------|---------|
 | 0 | Edit applied successfully; unified diff emitted to stdout |
-| 1 | Error: no match, multiple matches, file not found, permission denied, binary file, file too large, empty old_str, missing delimiter in stdin, wrong argument count, no effective change, or symbolic-link path |
+| 1 | Error: no match, multiple matches, file not found, permission denied, binary file, file too large, empty old_str, missing or multiple delimiter lines in stdin, wrong argument count, no effective change, or symbolic-link path |
 
 All errors are reported to stderr prefixed with `error:`.
 

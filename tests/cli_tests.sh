@@ -71,6 +71,15 @@ printf 'old\n---\nnew\n' | "$BIN" -d --- "$TMP/delim" \
 assert_rc 'delimiter edit' 0 "$?"
 assert_file 'delimiter content' new "$TMP/delim"
 
+printf 'old\n' > "$TMP/multiple-delim"
+printf 'old\n---\nnew\n---   \n' | "$BIN" -d --- "$TMP/multiple-delim" \
+   >"$TMP/out" 2>"$TMP/err"
+assert_rc 'multiple delimiters' 1 "$?"
+grep -q 'multiple delimiter lines' "$TMP/err" || \
+   fail 'multiple delimiters: missing diagnostic'
+[[ ! -s "$TMP/out" ]] || fail 'multiple delimiters: unexpected stdout'
+assert_file 'multiple delimiters unchanged' old "$TMP/multiple-delim"
+
 printf 'old\n' > "$TMP/missing-delim"
 printf 'old\nnew\n' | "$BIN" -d --- "$TMP/missing-delim" \
    >"$TMP/out" 2>"$TMP/err"

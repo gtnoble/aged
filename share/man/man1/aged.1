@@ -31,8 +31,8 @@ positional arguments.
 \fBStdin delimiter mode\fR
 .Pq \fB\-d\fP \fIDELIM\fP
 \fIold_str\fP and \fInew_str\fP are read from standard input,
-separated by a line matching \fIDELIM\fP exactly (after stripping
-any trailing whitespace from that line).
+separated by exactly one line matching \fIDELIM\fP exactly (after
+stripping any trailing whitespace from that line).
 .
 .PP
 On success the modified content is written back to the file and a
@@ -52,7 +52,8 @@ from stdin, separated by a line containing exactly
 .IR DELIM .
 The delimiter line may have trailing whitespace
 (spaces, tabs) which is ignored for matching.
-The delimiter line itself is not part of either string.
+The delimiter line itself is not part of either string.  A second
+matching delimiter line is an error.
 .
 .SH INPUT/OUTPUT PROTOCOL
 .
@@ -76,7 +77,7 @@ echo "old\\\\n---\\\\nnew" | aged \-d '\-\-\-' \fIfile\fP
 All lines up to the delimiter constitute
 .IR old_str .
 All remaining lines to end-of-file constitute
-.IR new_str .
+.IR new_str , provided no second delimiter line occurs.
 If no content follows the delimiter line,
 .I new_str
 is treated as the empty string (replacement = deletion).
@@ -96,7 +97,8 @@ Successful edit.
 .TP
 .B 1
 Error (file not found, permission denied, no match, multiple matches,
-binary file, file too large, empty \fIold_str\fP, missing delimiter,
+binary file, file too large, empty \fIold_str\fP, missing or multiple
+delimiter lines,
 wrong argument count, symbolic link, no effective change, or any other
 failure).
 .
@@ -128,6 +130,10 @@ is ambiguous.  An empty search string on an empty file inserts
 .TP
 Missing delimiter (stdin mode)
 Standard input is exhausted without encountering the delimiter line.
+.
+.TP
+Multiple delimiters (stdin mode)
+Standard input contains more than one matching delimiter line.
 .
 .TP
 No match

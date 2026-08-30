@@ -60,11 +60,12 @@ form `-d`) option whose value is a string used to separate `old_str` from
 `new_str` on stdin.  [Test]
 
 **R-005 — Stdin protocol (delimiter mode).**  When `--delimiter` is given,
-the program shall read stdin until it encounters a line that matches the
-delimiter string exactly (after stripping any trailing whitespace from that
-line).  All lines up to that delimiter constitute `old_str`.  All remaining
-lines to end-of-file constitute `new_str`.  The delimiter line itself is
-not part of either string.  [Test]
+stdin shall contain exactly one line that matches the delimiter string
+exactly (after stripping any trailing whitespace from that line).  All
+lines before that delimiter constitute `old_str`, and all lines after it
+to end-of-file constitute `new_str`.  The delimiter line itself is not
+part of either string.  Missing and repeated delimiter lines are handled
+by R-052 and R-057 respectively.  [Test]
 
 **R-006 — Exit code.**  The program shall exit with code 0 on successful edit.
 It shall exit with a non-zero code on any error.  [Test]
@@ -183,6 +184,11 @@ no content follows the delimiter line, `new_str` shall be treated as the
 empty string (replacement = deletion).  This is not an error condition.
 [Test]
 
+**R-057 — Multiple delimiters on stdin.**  When `--delimiter` is given and
+stdin contains more than one matching delimiter line, the program shall
+report an error to stderr, exit non-zero, emit no edit diff, and leave the
+target file unchanged.  [Test]
+
 **R-054 — Empty old_str.**  If `old_str` is empty and the target file is
 non-empty, the program shall report an error.  If the target file is empty,
 an empty `old_str` shall insert `new_str`.  [Test]
@@ -255,6 +261,7 @@ bytes.  [Test]
 | R-003 | Test | TC-002, TC-055, TC-056 |
 | R-004 | Test | TC-011 |
 | R-005 | Test | TC-011–TC-014 |
+| R-057 | Test | TC-060 |
 | R-006 | Test | all |
 | R-007 | Test | TC-020–TC-023 |
 | R-008 | Test | all |

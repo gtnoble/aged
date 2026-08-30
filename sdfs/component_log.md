@@ -238,3 +238,32 @@ retaining the existing chunking and partial-write handling.
 - AUnit suite: PASS; 4 suites, 0 failures, 0 unexpected errors.
 - CLI acceptance tests: PASS via `bash tests/cli_tests.sh`.
 - UTF-8 stdout byte regression: PASS; stdout preserves UTF-8 bytes and contains no double-encoded sequence.
+
+## Build 4 — 2026-08-30
+
+### Files modified
+
+- `src/aged_edit.adb`: delimiter parsing now distinguishes no, one, and
+  multiple matching delimiter lines and rejects repeated delimiters.
+- `tests/cli_tests.sh`: added repeated-delimiter failure coverage, including
+  trailing whitespace on the second delimiter and unchanged-file checks.
+- Requirements, design, test description, agent guidance, man page, and
+  problem/component logs: synchronized the exactly-one-delimiter contract.
+
+### Algorithm and contract note
+
+The parser preserves the existing literal line matching rules, including
+CRLF handling and ignored trailing spaces or tabs. It transitions from
+`No_Delimiter` to `One_Delimiter`; any later matching line transitions to
+`Multiple_Delimiters` and returns before consuming it as replacement text.
+
+### Verification
+
+- Production build: PASS via `alr exec -- gprbuild -P aged.gpr -f`; no
+  production compiler warnings.
+- CLI acceptance tests: PASS via `bash tests/cli_tests.sh`, including the
+  repeated-delimiter case.
+- AUnit suite: PASS; 4 suites, 0 failures, 0 unexpected errors. The known
+  test-harness anonymous-access warnings remain unchanged.
+- No AUnit source changes were required because the parser is private and
+  CLI-level coverage exercises the behavior.
